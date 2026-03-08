@@ -4,6 +4,7 @@ const app = express();
 const sequelize = require("./config/connection");
 const authRoutes = require("./routes/authRoutes");
 const bookRoutes = require("./routes/bookRoutes");
+const cartRoutes = require("./routes/cartRoutes");
 
 require("dotenv").config();
 
@@ -11,6 +12,8 @@ app.use(express.json());
 
 app.use("/api/auth",authRoutes);
 app.use("/api/books",bookRoutes);
+app.use("/api/cart", cartRoutes);
+console.log("Cart routes loaded");
 
 app.get("/",(req,res) => {
     res.send("Backend API Running!");
