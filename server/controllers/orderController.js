@@ -3,12 +3,14 @@ const { Order } = require("../models/orderModel");
 const { OrderItem } = require("../models/orderItemModel");
 const { Book } = require("../models/bookModel");
 const { Cart } = require("../models/cartModel");
+const { User } = require("../models/userModel");
+const sendEmail = require("../utils/sendEmail");
 
 const placeOrder = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const result = await sequelize.transaction(async (transactions) => {
+    const { order, orderDetails } = await sequelize.transaction(async (transactions) => {
       const cartItems = await Cart.findAll({
         where: { userId },
         include: [{ model: Book }],
@@ -23,6 +25,16 @@ const placeOrder = async (req, res) => {
 
       cartItems.forEach((item) => {
         totalAmount += item.quantity * item.Book.price;
+      });
+
+      let orderDetails = "";
+
+      cartItems.forEach((item) => {
+        orderDetails += `
+          Book: ${item.Book.title}
+          Quantity: ${item.quantity}
+          Price: ${item.Book.price}
+          SubTotal: ${totalAmount}`
       });
 
       const order = await Order.create(
@@ -47,37 +59,52 @@ const placeOrder = async (req, res) => {
 
       await Cart.destroy({ where: { userId }, transaction: transactions });
 
-      return order;
-    
+      return { order, orderDetails};
     });
 
-    res.status(200).json({ message: "Order placed successfully", order: result });
+    const user = await User.findByPk(userId);
+
+    await sendEmail(
+      user.email,
+      "Order Confirmation",
+      `Hello ${user.name}
+       
+       Your Order ${order.id} has been placed successfully. 
+       
+       Order Details: ${orderDetails}
+
+       Total Amount: ₹${order.totalAmount}
+       
+       Thank You for shopping with us!`,
+    );
+
+    res.status(200).json({ message: "Order placed successfully", order});
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: error.message });
   }
 };
 
-const updateOrderStatus = async(req, res) => {
-    try {
-        const orderId = req.params.orderId;
-        const { status } = req.body;
+const updateOrderStatus = async (req, res) => {
+  try {
+    const orderId = req.params.orderId;
+    const { status } = req.body;
 
-        const order = await Order.findByPk(orderId);
+    const order = await Order.findByPk(orderId);
 
-        if(!order){
-            return res.status(404).json({ message: "Order not found"});
-        }
-
-        order.status = status;
-        await order.save();
-
-        res.json({ message: "Order status updated successfully", order});
-    }catch(error){
-        console.error(error);
-        res.status(500).json({ message: error.message});
+    if (!order) {
+      return res.status(404).json({ message: "Order not found" });
     }
-}
+
+    order.status = status;
+    await order.save();
+
+    res.json({ message: "Order status updated successfully", order });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: error.message });
+  }
+};
 
 //User can get all the orders
 
