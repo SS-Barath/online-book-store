@@ -4,9 +4,11 @@ const router = express.Router();
 const protect = require("../middleware/authMiddleware");
 const authorizeAdmin = require("../middleware/adminMiddleware");
 
-const { addBook, getAllBooks, getBookById, updateBook, deleteBook } = require("../controllers/bookController");
+const { addBook, getAllBooks, getBookById, updateBook, deleteBook, searchBook, filterBook } = require("../controllers/bookController");
 
 router.get("/",getAllBooks);
+router.get("/search", searchBook);
+router.get("/filter", filterBook);
 router.get("/:id",getBookById);
 
 router.post("/", protect, authorizeAdmin, addBook);
