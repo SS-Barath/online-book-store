@@ -12,8 +12,7 @@ const addBookValidation = [
     body("description").notEmpty().withMessage("Description is required"),
     body("category").notEmpty().withMessage("Category is required"),
     body("price").notEmpty().withMessage("Price is required").isNumeric().withMessage("Price must be a number").custom((value) => value > 0).withMessage("Price must be greater than 0"),
-    body("stock").notEmpty().withMessage("Stock is required").custom((value) => value >= 0).withMessage("Stock must be an positive integer"),
-    body("image").notEmpty().withMessage("Image is required")
+    body("stock").notEmpty().withMessage("Stock is required").isInt({min: 0}).withMessage("Stock must be an positive integer"),
 ]
 
 const validate = (req, res, next) => {

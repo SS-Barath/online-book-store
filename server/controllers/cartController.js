@@ -16,6 +16,10 @@ const addToCart = async(req, res) => {
             return res.status(404).json({ message: "Book not found"});
         }
 
+        if(quantity > book.stock){
+            return res.status(400).json({ message: `Only ${book.stock} books available in stock`});
+        }
+
         const existingCartItem = await Cart.findOne({ where: { userId, bookId}});
 
         if(existingCartItem){
@@ -25,7 +29,7 @@ const addToCart = async(req, res) => {
         }
 
         const cartItem = await Cart.create({ userId, bookId, quantity });
-        res.status(500).json({ message: "Book added to cart", cart: cartItem});
+        res.status(201).json({ message: "Book added to cart", cart: cartItem});
     } catch(error){
         console.error(error);
         res.status(500).json({message: "Internal Server error"});

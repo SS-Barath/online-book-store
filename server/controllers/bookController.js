@@ -3,18 +3,15 @@ const { Op } = require("sequelize");
 
 const addBook = async (req, res) => {
   try {
-    const { title, author, description, price, category, stock, image } =
-      req.body;
+    if(!req.file){
+        return res.status(400).json({ message: "Image is requried"});
+    }
 
-    const book = await Book.create({
-      title,
-      author,
-      description,
-      price,
-      category,
-      stock,
-      image,
-    });
+    const { title, author, description, price, category, stock } = req.body;
+
+    const image = `/uploads/${req.file.filename}`;
+
+    const book = await Book.create({ title, author, description, price, category, stock, image });
 
     res.status(201).json({ message: "Book Created Successfully", book });
   } catch (error) {
@@ -72,8 +69,7 @@ const searchBook = async (req, res) => {
 
 const updateBook = async (req, res) => {
   try {
-    const { title, author, description, price, category, stock, image } =
-      req.body;
+    const { title, author, description, price, category, stock, image } = req.body;
 
     const book = await Book.findByPk(req.params.id);
 
@@ -81,15 +77,8 @@ const updateBook = async (req, res) => {
       return res.status(404).json({ message: "Book not found" });
     }
 
-    await book.update({
-      title,
-      author,
-      description,
-      price,
-      category,
-      stock,
-      image,
-    });
+    await book.update({ title, author, description, price, category, stock, image });
+    
     res.status(200).json({ message: "Book updated successfully", book });
   } catch (error) {
     console.error(error);
