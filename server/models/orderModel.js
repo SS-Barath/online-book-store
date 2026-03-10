@@ -20,7 +20,7 @@ Order.init(
             allowNull: false,
         },
         status: {
-            type: DataTypes.STRING,
+            type: DataTypes.ENUM('Pending', 'Shipped', 'Delivered', 'Cancelled'),
             defaultValue: "Pending",
         }
     },

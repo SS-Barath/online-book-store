@@ -23,9 +23,13 @@ const placeOrder = async (req, res) => {
 
       let totalAmount = 0;
 
-      cartItems.forEach((item) => {
+      for(const item of cartItems){
+        if(item.quantity > item.Book.stock){
+          throw new Error(`Insufficient stock available for ${item.Book.title}`);
+        }
+
         totalAmount += item.quantity * item.Book.price;
-      });
+      }
 
       let orderDetails = "";
 
@@ -34,7 +38,7 @@ const placeOrder = async (req, res) => {
           Book: ${item.Book.title}
           Quantity: ${item.quantity}
           Price: ${item.Book.price}
-          SubTotal: ${totalAmount}`
+          SubTotal: ${item.quantity * item.Book.price}`
       });
 
       const order = await Order.create(
@@ -57,6 +61,13 @@ const placeOrder = async (req, res) => {
 
       await OrderItem.bulkCreate(orderItemsData, { transaction: transactions });
 
+      for(const item of cartItems){
+        const book = await Book.findByPk(item.bookId, { transaction: transactions });
+
+        book.stock = book.stock - item.quantity;
+
+        await book.save({ transaction: transactions });
+      }
       await Cart.destroy({ where: { userId }, transaction: transactions });
 
       return { order, orderDetails};
