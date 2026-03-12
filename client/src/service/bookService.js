@@ -15,3 +15,22 @@ export const filterBooks = async (minPrice, maxPrice, category) => {
         `/books/filter?minPrice=${minPrice}&maxPrice=${maxPrice}&category=${category}`);
     return res.data;
 }
+
+export const createBook = async(data) => {
+    const res = await api.post("/books", data, {
+        headers: {"Content-Type":"multipart/form-data"}
+    });
+    return res.data;
+};
+
+export const updateBook = async(id, data) => {
+    const res = await api.put(`/books/${id}`, data, {
+        headers: {"Content-Type":"multipart/form-data"}
+    });
+    return res.data;
+};
+
+export const deleteBook = async (id) => {
+    const res = await api.delete(`/books/${id}`);
+    return res.data;
+};

@@ -1,11 +1,12 @@
 import { registerUser } from "../service/authService";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { validateRegister } from "../helper/validateForm";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 
 const Register = () => {
+    const navigate = useNavigate();
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
 
@@ -39,6 +40,7 @@ const Register = () => {
 
             const response = await registerUser(formData);
             console.log("Register Success: ", response.data);
+            navigate("/books");
         } catch (error) {
             const message = error.response?.data?.message || "Registration Failed";
             setErrors({submit: message});

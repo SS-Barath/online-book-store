@@ -42,7 +42,13 @@ const Login = () => {
 
             console.log("Login Success: ", response.data);
             localStorage.setItem("token", response.data.token);
-            navigate("/cart");
+            localStorage.setItem("user", JSON.stringify(response.data.user));
+
+            if(response.data.user.role === 'admin'){
+                navigate('/admin/dashboard');
+            }else{
+                navigate("/cart");
+            }
         } catch (error) {
             console.log("Login Failed: ", error);
 

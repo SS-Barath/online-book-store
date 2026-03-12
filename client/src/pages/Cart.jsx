@@ -34,7 +34,7 @@ const Cart = () => {
 
         try {
             await placeOrder();
-            alert("Order Placed Successfully!");
+            alert("Order Placed Successfully! Check your mail.");
             navigate("/orders");
         } catch (error) {
             console.error(error);
