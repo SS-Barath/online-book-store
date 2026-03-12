@@ -69,12 +69,18 @@ const searchBook = async (req, res) => {
 
 const updateBook = async (req, res) => {
   try {
-    const { title, author, description, price, category, stock, image } = req.body;
+    const { title, author, description, price, category, stock } = req.body;
 
     const book = await Book.findByPk(req.params.id);
 
     if (!book) {
       return res.status(404).json({ message: "Book not found" });
+    }
+
+    let image = book.image;
+
+    if(req.file) {
+      image = `/uploads/${req.file.filename}`;
     }
 
     await book.update({ title, author, description, price, category, stock, image });
