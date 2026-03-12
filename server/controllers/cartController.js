@@ -41,7 +41,7 @@ const getUserCart = async(req,res) => {
         const userId = req.user.id;
         const cartItems = await Cart.findAll({
             where: { userId },
-            include: [{ model: Book, attributes: ["id", "title", "price", "stock"]}]
+            include: [{ model: Book, attributes: ["id", "title", "price", "stock", "image"]}]
         });
 
         if(cartItems.length === 0){

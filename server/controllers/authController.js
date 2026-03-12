@@ -4,6 +4,9 @@ const generateToken = require("../utils/token");
 
 const registerUser = async (req, res) => {
   try {
+
+    await new Promise(resolve => setTimeout(resolve,3000));
+
     const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
@@ -35,6 +38,9 @@ const registerUser = async (req, res) => {
 
 const loginUser = async (req, res) => {
   try {
+
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
     const { email, password } = req.body;
 
     const user = await User.findOne({ where: { email } });

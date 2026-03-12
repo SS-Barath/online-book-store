@@ -1,5 +1,6 @@
 const express = require("express");
 const app = express();
+const cors = require("cors");
 
 const sequelize = require("./config/connection");
 const authRoutes = require("./routes/authRoutes");
@@ -12,6 +13,7 @@ const swaggerFile = require("./swagger-output.json");
 
 require("dotenv").config();
 
+app.use(cors());
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
