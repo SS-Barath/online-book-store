@@ -5,7 +5,7 @@ const generateToken = require("../utils/token");
 const registerUser = async (req, res) => {
   try {
 
-    await new Promise(resolve => setTimeout(resolve,3000));
+    await new Promise(resolve => setTimeout(resolve,2000));
 
     const { name, email, password } = req.body;
 
@@ -55,7 +55,7 @@ const loginUser = async (req, res) => {
 
     const token = generateToken(user);
 
-    res.json({ message: "Login Successfull", token });
+    res.json({ message: "Login Successfull", token, user: {id: user.id, name: user.name, email: user.email, role: user.role} });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

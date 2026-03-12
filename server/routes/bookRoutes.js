@@ -14,7 +14,7 @@ router.get("/filter", filterBook);
 router.get("/:id",getBookById);
 
 router.post("/", protect, authorizeAdmin, upload.single("image"), addBookValidation, validate, addBook);
-router.put("/:id", protect, authorizeAdmin, updateBook);
+router.put("/:id", protect, authorizeAdmin, upload.single("image"), updateBook);
 router.delete("/:id", protect, authorizeAdmin, deleteBook);
 
 module.exports = router;

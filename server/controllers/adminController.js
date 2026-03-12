@@ -1,5 +1,8 @@
 const bcrypt = require("bcrypt");
-const User = require("../models/userModel");
+const { User } = require("../models/userModel");
+const { Book } = require("../models/bookModel");
+const { Order } = require("../models/orderModel");
+
 require("dotenv").config();
 
 const createAdmin = async(req, res) => {
@@ -33,4 +36,18 @@ const createAdmin = async(req, res) => {
     }
 };
 
-module.exports = { createAdmin };
+const getDashboardStatus = async(req,res) => {
+    try {
+        const totalUsers = await User.count();
+        const totalBooks = await Book.count();
+        const totalOrders = await Order.count();
+
+        res.json({
+            totalUsers, totalBooks, totalOrders
+        });
+    }catch(error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+module.exports = { createAdmin, getDashboardStatus };
