@@ -41,6 +41,10 @@ const Navbar = () => {
               </Link>
             </li>
 
+            <li className="nav-item">
+              <Link className="nav-link fw-semibold text-navbar fs-4 mx-2 link-light" to="/profile">Profile</Link>
+            </li>
+
           </ul>
         </div>
 

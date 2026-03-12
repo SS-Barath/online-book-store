@@ -8,6 +8,7 @@ import Cart from "./pages/Cart";
 import Orders from "./pages/Orders";
 import AdminDashboard from "./pages/AdminDashboard";
 import Navbar from "./components/navbar/Navbar";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -26,7 +27,10 @@ function App() {
 
         <Route path="/orders" element={<Orders />} />
 
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/profile" element={<Profile/>} />
+
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+
       </Routes>
     </BrowserRouter>
   );
