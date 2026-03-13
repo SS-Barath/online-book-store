@@ -21,7 +21,6 @@ const Books = () => {
     const fetchBooks = async () => {
         try {
             const data = await getAllBooks();
-            console.log(data);
             setBooks(data.books);
         } catch (error) {
             console.error(error);
@@ -36,7 +35,6 @@ const Books = () => {
 
         try {
             const data = await searchBooks(search);
-            console.log("Search API Response: ", data);
             setBooks(data.books);
         } catch (error) {
             console.error(error.message);
@@ -46,7 +44,6 @@ const Books = () => {
     const handleFilter = async () => {
         try {
             const data = await filterBooks(minPrice, maxPrice, category);
-            console.log("Search API Response: ", data);
             setBooks(data.books);
         } catch (error) {
             console.error(error);

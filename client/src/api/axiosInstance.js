@@ -7,7 +7,6 @@ const api = axios.create({
     }
 });
 
-//Add token to requests
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
@@ -22,7 +21,6 @@ api.interceptors.request.use(
     }
 )
 
-//Handle the response errors
 api.interceptors.response.use(
     (response) => {
         return response;
@@ -30,7 +28,7 @@ api.interceptors.response.use(
     (error) => {
         if(error.response?.status === 401) {
             localStorage.removeItem('token');
-            window.location.href = '/signin';
+            window.location.href = '/login';
         }
 
         if(error.response?. status === 403){

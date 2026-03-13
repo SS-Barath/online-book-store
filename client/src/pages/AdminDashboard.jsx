@@ -35,7 +35,6 @@ const AdminDashboard = () => {
     const fetchOrders = async () => {
         try{
             const data = await getAllOrders();
-            console.log("Get all orders: ",data);
             setOrders(data.orders);
         }catch (error) {
             console.error(error);
@@ -77,7 +76,6 @@ const AdminDashboard = () => {
     };
 
     const handleEdit = (book) => {
-        console.log("Edit clicked",book);
         setFormData({
             title: book.title || "",
             author: book.author || "",
@@ -203,7 +201,7 @@ const AdminDashboard = () => {
                                 <td>
                                     <Button className="btn btn-warning w-100 my-3" text="Edit" onClick={() => handleEdit(book)} />
 
-                                    <Button className="btn btn-danger" text="Delete" onClick={() => handleDelete(book.id)} />
+                                    <Button className="btn btn-danger w-100" text="Delete" onClick={() => handleDelete(book.id)} />
                                 </td>
                             </tr>
                         ))}
@@ -219,7 +217,11 @@ const AdminDashboard = () => {
                         <tr>
                             <th>Order ID</th>
                             <th>User</th>
-                            <th>Total</th>
+                            <th>TotalAmount</th>
+                            <th>Address</th>
+                            <th>City</th>
+                            <th>Pincode</th>
+                            <th>Phone Number</th>
                             <th>Status</th>
                             <th>Update Status</th>
                         </tr>
@@ -231,6 +233,10 @@ const AdminDashboard = () => {
                                 <td>{order.id}</td>
                                 <td>{order.userId}</td>
                                 <td>{order.totalAmount}</td>
+                                <td>{order.address}</td>
+                                <td>{order.city}</td>
+                                <td>{order.pincode}</td>
+                                <td>{order.phone}</td>
                                 <td>{getStatusBadge(order.status)}</td>
                                 <td>
                                     <select className="form-control text-center" value={order.status} onChange={(e) => handleStatusChange(order.id, e.target.value)}>

@@ -11,8 +11,8 @@ const Footer = () => {
                         </p>
                     </div>
 
-                    <div className="col-lg-4 col-md-6 ">
-                        <h5>Quick Links</h5>
+                    <div className="col-lg-4 col-md-6">
+                        <h5 className="fw-bold">Quick Links</h5>
                         <ul className="list-unstyled">
                             <li><a href="/" className="text-light text-decoration-none">• Home</a></li>
                             <li><a href="/books" className="text-light text-decoration-none">• Books</a></li>
@@ -22,7 +22,7 @@ const Footer = () => {
                     </div>
 
                     <div className="col-lg-4 col-md-12 mb-3">
-                        <h5>Contact</h5>
+                        <h5 className="fw-bold">Contact</h5>
                         <p className="mb-1 text-white">Email: support@bookstore.com</p>
                         <p className="">Phone: +91 98765 43210</p>
                     </div>

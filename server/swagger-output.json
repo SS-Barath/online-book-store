@@ -36,13 +36,13 @@
               "type": "object",
               "properties": {
                 "name": {
-                  "example": "string"
+                  "example": "any"
                 },
                 "email": {
-                  "example": "string"
+                  "example": "any"
                 },
                 "password": {
-                  "example": "string"
+                  "example": "any"
                 }
               }
             }
@@ -72,10 +72,10 @@
               "type": "object",
               "properties": {
                 "email": {
-                  "example": "string"
+                  "example": "any"
                 },
                 "password": {
-                  "example": "string"
+                  "example": "any"
                 }
               }
             }
@@ -87,50 +87,6 @@
           },
           "400": {
             "description": "Bad Request"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
-        }
-      }
-    },
-    "/api/auth/create-admin": {
-      "post": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "secret",
-            "in": "header",
-            "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "example": "string"
-                },
-                "email": {
-                  "example": "string"
-                },
-                "password": {
-                  "example": "string"
-                }
-              }
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          },
-          "400": {
-            "description": "Bad Request"
-          },
-          "403": {
-            "description": "Forbidden"
           },
           "500": {
             "description": "Internal Server Error"
@@ -164,8 +120,79 @@
         }
       }
     },
+    "/api/admin/create-admin": {
+      "post": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "secret",
+            "in": "header",
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "example": "any"
+                },
+                "email": {
+                  "example": "any"
+                },
+                "password": {
+                  "example": "any"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/api/admin/dashboard": {
+      "get": {
+        "description": "",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/api/books/": {
       "post": {
+        "description": "Create a new book with image upload",
         "consumes": [
           "multipart/form-data"
         ],
@@ -178,50 +205,42 @@
           {
             "name": "title",
             "in": "formData",
-            "type": "string",
-            "required": true
+            "type": "string"
           },
           {
             "name": "author",
             "in": "formData",
-            "type": "string",
-            "required": true
+            "type": "string"
           },
           {
             "name": "description",
             "in": "formData",
-            "type": "string",
-            "required": true
+            "type": "string"
           },
           {
             "name": "price",
             "in": "formData",
-            "type": "number",
-            "required": true
+            "type": "number"
           },
           {
             "name": "category",
             "in": "formData",
-            "type": "string",
-            "required": true
+            "type": "string"
           },
           {
             "name": "stock",
             "in": "formData",
-            "type": "integer",
-            "required": true
+            "type": "number"
           },
           {
             "name": "image",
             "in": "formData",
-            "type": "file",
-            "required": true,
-            "description": "Book cover image"
+            "type": "file"
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Book created successfully"
           },
           "400": {
             "description": "Bad Request"
@@ -303,130 +322,50 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
+          "200": { "description": "OK" },
+          "404": { "description": "Not Found" },
+          "500": { "description": "Internal Server Error" }
         }
       },
+
       "put": {
-        "description": "Update a book by ID (can update image)",
-        "consumes": [
-          "multipart/form-data"
-        ],
+        "description": "Update book details with optional image upload",
+        "consumes": ["multipart/form-data"],
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "type": "string"
-          },
-          {
-            "name": "title",
-            "in": "formData",
-            "type": "string",
-            "required": false
-          },
-          {
-            "name": "author",
-            "in": "formData",
-            "type": "string",
-            "required": false
-          },
-          {
-            "name": "description",
-            "in": "formData",
-            "type": "string",
-            "required": false
-          },
-          {
-            "name": "price",
-            "in": "formData",
-            "type": "number",
-            "required": false
-          },
-          {
-            "name": "category",
-            "in": "formData",
-            "type": "string",
-            "required": false
-          },
-          {
-            "name": "stock",
-            "in": "formData",
-            "type": "integer",
-            "required": false
-          },
-          {
-            "name": "image",
-            "in": "formData",
-            "type": "file",
-            "required": false,
-            "description": "Upload a new image if you want to replace the old one"
-          }
+          { "name": "id", "in": "path", "required": true, "type": "string" },
+          { "name": "authorization", "in": "header", "type": "string" },
+          { "name": "title", "in": "formData", "type": "string" },
+          { "name": "author", "in": "formData", "type": "string" },
+          { "name": "description", "in": "formData", "type": "string" },
+          { "name": "price", "in": "formData", "type": "number" },
+          { "name": "category", "in": "formData", "type": "string" },
+          { "name": "stock", "in": "formData", "type": "number" },
+          { "name": "image", "in": "formData", "type": "file" }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
+          "200": { "description": "Book updated successfully" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Book not found" },
+          "500": { "description": "Internal Server Error" }
         }
       },
+
       "delete": {
         "description": "",
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "type": "string"
-          }
+          { "name": "id", "in": "path", "required": true, "type": "string" },
+          { "name": "authorization", "in": "header", "type": "string" }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "403": {
-            "description": "Forbidden"
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "500": {
-            "description": "Internal Server Error"
-          }
+          "200": { "description": "OK" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "404": { "description": "Not Found" },
+          "500": { "description": "Internal Server Error" }
         }
       }
-    },
+    },    
     "/api/cart/": {
       "post": {
         "description": "",
@@ -580,11 +519,35 @@
             "name": "authorization",
             "in": "header",
             "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "address": {
+                  "example": "any"
+                },
+                "city": {
+                  "example": "any"
+                },
+                "pincode": {
+                  "example": "any"
+                },
+                "phone": {
+                  "example": "any"
+                }
+              }
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
           },
           "401": {
             "description": "Unauthorized"

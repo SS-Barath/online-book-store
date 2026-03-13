@@ -40,7 +40,6 @@ const Login = () => {
         try {
             const response = await loginUser(formData);
 
-            console.log("Login Success: ", response.data);
             localStorage.setItem("token", response.data.token);
             localStorage.setItem("user", JSON.stringify(response.data.user));
 
@@ -50,12 +49,10 @@ const Login = () => {
                 navigate("/cart");
             }
         } catch (error) {
-            console.log("Login Failed: ", error);
-
             const message = error?.response?.data?.message || "Invalid email or password";
             
             if(message === "Invalid email"){
-                setErrors({email: message});
+                setErrors({email: "Account not found. Please create an account."});
             }else if(message === "Invalid password"){
                 setErrors({password: message});
             }else{

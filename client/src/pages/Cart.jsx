@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import { getCartItem, removeCartItem } from "../service/cartService";
 import Button from "../components/button/Button";
+import InputField from "../components/inputfield/InputField";
 import { useNavigate } from "react-router-dom";
 import { placeOrder } from "../service/orderService";
 
 const Cart = () => {
     const navigate = useNavigate();
     const [cartItems, setCartItems] = useState([]);
+
+    const [address, setAddress] = useState("");
+    const [city, setCity] = useState("");
+    const [pincode, setPinCode] = useState("");
+    const [phone, setPhone] = useState("");
 
     useEffect(() => {
         fetchCart();
@@ -15,7 +21,6 @@ const Cart = () => {
     const fetchCart = async () => {
         try {
             const data = await getCartItem();
-            console.log(data.cart);
             setCartItems(data.cart);
         } catch (error) {
             console.error(error);
@@ -30,10 +35,9 @@ const Cart = () => {
     const totalPrice = cartItems.reduce((sum, item) => sum + item.quantity * item.Book.price, 0);
 
     const handlePlaceOrder = async () => {
-        console.log("Place Order clicked");
-
         try {
-            await placeOrder();
+            const data = {address, city, pincode, phone};
+            await placeOrder(data);
             alert("Order Placed Successfully! Check your mail.");
             navigate("/orders");
         } catch (error) {
@@ -64,10 +68,20 @@ const Cart = () => {
                             </div>
                         </div>
                     ))}
-                    <div className="text-end mt-3">
+                    <div className="text-center mt-3">
                         <h4> Total: ₹{totalPrice}</h4>
+                    </div>
 
-                        <Button className="btn btn-outline-success fw-bold mt-2" text="Place Order" onClick={handlePlaceOrder} />
+                    <h4 className="text-center mt-5 fs-3 fw-bold">Delivery Address</h4>
+
+                    <InputField type="text" placeholder="Address" className="form-control mb-2 p-3 " value={address} onChange={(e) => setAddress(e.target.value)} />
+                    <InputField type="text" placeholder="City" className="form-control mb-2 p-3" value={city} onChange={(e) => setCity(e.target.value)} />
+                    <InputField type="text" placeholder="Pincode" className="form-control mb-2 p-3" value={pincode} onChange={(e) => setPinCode(e.target.value)} />
+                    <InputField type="text" placeholder="Phone Number" className="form-control mb-2 p-3" value={phone} onChange={(e) => setPhone(e.target.value)} />
+
+                    
+                    <div className="text-center my-3">
+                        <Button className="btn btn-outline-success fw-bold mt-2 p-3 w-25 fs-4 mb-3" text="Place Order" onClick={handlePlaceOrder} />
                     </div>
                 </div>
             )}

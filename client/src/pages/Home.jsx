@@ -2,24 +2,45 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Home.css";
 import Button from "../components/button/Button";
 import Footer from "../components/footer/Footer";
+import { addToCart } from "../service/cartService";
+import { getAllBooks } from "../service/bookService";
+import { useState, useEffect } from "react";
 
 const Home = () => {
   const navigate = useNavigate();
 
-  const handleAddToCart = () => {
+  const [books, setBooks] = useState([]);
+
+  useEffect(() => {
+    fetchBooks();
+  }, []);
+
+  const fetchBooks = async () => {
+    try {
+      const data = await getAllBooks();
+      setBooks(data.books);
+    }catch(error){
+      console.error(error);
+    }
+  };
+
+  const handleAddToCart = async (bookId) => {
     const token = localStorage.getItem("token");
 
-    if(!token) {
+    if (!token) {
       navigate("/login");
       return;
     }
 
-    console.log("Add to cart clicked")
-  }
+    try {
+      await addToCart(bookId, 1);
 
-  const handleCategory = (category) => {
-    navigate(`/books?category=${category}`);
-  }
+      alert("Book added to cart");
+      navigate("/cart");
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <>
@@ -39,11 +60,7 @@ const Home = () => {
           </div>
 
           <div className="col-lg-6 col-md-12 text-center mt-4 mt-lg-0">
-            <img
-              src="https://m.media-amazon.com/images/I/61ffoCmvD7L._AC_UF1000,1000_QL80_.jpg"
-              alt="books"
-              className="hero-section-img"
-            />
+            <img src="https://m.media-amazon.com/images/I/61ffoCmvD7L._AC_UF1000,1000_QL80_.jpg" alt="books" className="hero-section-img" />
           </div>
         </div>
       </div>
@@ -52,65 +69,24 @@ const Home = () => {
         <h2 className="text-center mb-4 text-dark fw-bold">Featured Books</h2>
         <div className="row justify-content-center">
 
-          <div className="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div className="card h-100 border-darker p-3 shadow">
+          {books.slice(0, 4).map((book) => (
+            <div className="col-lg-3 col-md-6 col-sm-12 mb-4" key={book.id}>
+              <div className="card h-100 border-darker p-3 shadow">
 
-              <img src="https://m.media-amazon.com/images/I/913padSawdL._SY342_.jpg" className="card-img-top" alt="book" />
+                <img src={book?.image?.startsWith("http") ? book.image : `http://localhost:4000${book.image}`} className="card-img-top" alt={book.title} style={{ height: "250px", objectFit: "cover" }} />
 
-              <div className="card-body text-center">
-                <h5 className="card-title">Dune</h5>
-                <p className="text-muted">Frank Herbert</p>
-                <p className="fw-bold">₹250</p>
+                <div className="card-body text-center">
+                  <h5 className="card-title">{book.title}</h5>
 
-                <Button className="btn btn-outline-primary w-100 fw-bold" text="Add to Cart" onClick={handleAddToCart}/>
+                  <p className="text-muted">{book.author}</p>
+
+                  <p className="fw-bold">₹{book.price}</p>
+
+                  <Button className="btn btn-outline-primary w-100 fw-bold" text="Add to Cart" onClick={() => handleAddToCart(book.id)} />
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div className="card h-100 border-darker p-3 shadow">
-
-              <img src="https://m.media-amazon.com/images/I/617lxveUjYL._SY342_.jpg" className="card-img-top" alt="book" />
-
-              <div className="card-body text-center">
-                <h5 className="card-title">The Alchemist</h5>
-                <p className="text-muted">Paulo Coelho</p>
-                <p className="fw-bold">₹280</p>
-
-                <Button className="btn btn-outline-primary w-100 fw-bold" text="Add to Cart" />
-              </div>
-            </div>
-          </div>
-
-          <div className="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div className="card h-100 border-darker p-3 shadow">
-
-              <img src="https://m.media-amazon.com/images/I/71RoGB0yKOL._SY342_.jpg" className="card-img-top" alt="book" />
-
-              <div className="card-body text-center">
-                <h5 className="card-title">Ender's Game</h5>
-                <p className="text-muted">Orson Scott Card</p>
-                <p className="fw-bold">₹400</p>
-
-                <Button className="btn btn-outline-primary w-100 fw-bold" text="Add to Cart" />
-              </div>
-            </div>
-          </div>
-
-          <div className="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div className="card h-100 border-darker p-3 shadow">
-
-              <img src="https://m.media-amazon.com/images/I/81zlHaEBHaS._SY342_.jpg" className="card-img-top" alt="book" />
-
-              <div className="card-body text-center">
-                <h5 className="card-title">Hunger Games</h5>
-                <p className="text-muted">Suzanne Collins</p>
-                <p className="fw-bold">₹180</p>
-
-                <Button className="btn btn-outline-primary w-100 fw-bold" text="Add to Cart" />
-              </div>
-            </div>
-          </div>
+          ))}
 
         </div>
       </div>
@@ -120,26 +96,26 @@ const Home = () => {
 
         <div className="row text-center">
           <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100" onClick={() => handleCategory("Fiction")} style={{cursor: "pointer"}}>
-              <h5 className="text-dark fw-bold fs-4">Fiction</h5>
+            <div className="card p-3 shadow-sm h-100 bg-primary">
+              <h5 className="text-white fw-bold fs-3">Fiction</h5>
             </div>
           </div>
 
           <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100" onClick={() => handleCategory("Self-Help")} style={{cursor: "pointer"}}>
-              <h5 className="text-dark fw-bold fs-4">Self-Help</h5>
+            <div className="card p-3 shadow-sm h-100 bg-warning">
+              <h5 className="fw-bold fs-3">Self-Help</h5>
             </div>
           </div>
 
           <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100" onClick={() => handleCategory("Technology")} style={{cursor: "pointer"}}>
-              <h5 className="text-dark fw-bold fs-4">Technology</h5>
+            <div className="card p-3 shadow-sm h-100 bg-danger">
+              <h5 className="text-white fw-bold fs-3">Technology</h5>
             </div>
           </div>
 
           <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100" onClick={() => handleCategory("Business")} style={{cursor: "pointer"}}>
-              <h5 className="text-dark fw-bold fs-4">Business</h5>
+            <div className="card p-3 shadow-sm h-100 bg-success">
+              <h5 className="text-white fw-bold fs-3">Fantasy</h5>
             </div>
           </div>
         </div>
