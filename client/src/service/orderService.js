@@ -5,8 +5,8 @@ export const getUserOrders = async () => {
     return res.data;
 };
 
-export const placeOrder = async () => {
-    const res = await api.post("/orders/place-order");
+export const placeOrder = async (data) => {
+    const res = await api.post("/orders/place-order",data);
     return res.data;
 };
 

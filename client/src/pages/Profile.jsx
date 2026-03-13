@@ -49,7 +49,7 @@ const Profile = () => {
                 <Button className="btn btn-danger mt-3 px-4 py-3 fs-3 fw-bold" onClick={handleLogout} text="Logout" />
             </div>
         </div>
-
+        
     );
 };
 

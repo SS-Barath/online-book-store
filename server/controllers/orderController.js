@@ -9,6 +9,11 @@ const sendEmail = require("../utils/sendEmail");
 const placeOrder = async (req, res) => {
   try {
     const userId = req.user.id;
+    const {address, city, pincode, phone} = req.body || {};
+
+    if(!address || !city || !pincode || !phone){
+      return res.status(400).json({message: "Address, city, pincode and phone are required"});
+    }
 
     const { order, orderDetails } = await sequelize.transaction(async (transactions) => {
       const cartItems = await Cart.findAll({
@@ -45,6 +50,10 @@ const placeOrder = async (req, res) => {
         {
           userId,
           totalAmount,
+          address,
+          city,
+          pincode,
+          phone,
           status: "Pending",
         },
         {

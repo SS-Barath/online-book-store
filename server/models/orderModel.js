@@ -22,6 +22,22 @@ Order.init(
         status: {
             type: DataTypes.ENUM('Pending', 'Shipped', 'Delivered', 'Cancelled'),
             defaultValue: "Pending",
+        },
+        address: {
+            type: DataTypes.STRING,
+            allowNull:false
+        },
+        city: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        pincode: {
+            type: DataTypes.STRING,
+            allowNull:false
+        },
+        phone: {
+            type: DataTypes.STRING,
+            allowNull: false
         }
     },
     {

@@ -10,12 +10,7 @@ const Register = () => {
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
 
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        password: "",
-        confirmPassword: ""
-    });
+    const [formData, setFormData] = useState({ name: "", email: "", password: "", confirmPassword: "" });
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -39,7 +34,6 @@ const Register = () => {
             setLoading(true);
 
             const response = await registerUser(formData);
-            console.log("Register Success: ", response.data);
             navigate("/books");
         } catch (error) {
             const message = error.response?.data?.message || "Registration Failed";
@@ -87,13 +81,9 @@ const Register = () => {
                             Already have an account?{" "}
                             <Link to="/login">Login</Link>
                         </p>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
     );
 };
