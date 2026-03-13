@@ -8,10 +8,7 @@ import { validateSignin } from "../helper/validateForm";
 const Login = () => {
     const navigate = useNavigate();
 
-    const [formData, setFormData] = useState({
-        email: "",
-        password: ""
-    });
+    const [formData, setFormData] = useState({ email: "", password: "" });
 
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
