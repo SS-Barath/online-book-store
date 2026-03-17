@@ -110,7 +110,12 @@ const updateOrderStatus = async (req, res) => {
     const orderId = req.params.orderId;
     const { status } = req.body;
 
-    const order = await Order.findByPk(orderId);
+    const order = await Order.findByPk(orderId, {
+      include: [
+        {model: User},
+        {model: OrderItem, include: [Book]}
+      ]
+    });
 
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
@@ -118,6 +123,31 @@ const updateOrderStatus = async (req, res) => {
 
     order.status = status;
     await order.save();
+
+    let orderDetails = "";
+
+    order.OrderItems.forEach((item) => {
+      orderDetails += `
+        Book: ${item.Book.title}
+        Quantity: ${item.quantity}
+        Price: ${item.price}
+        Subtotal: ${item.quantity * item.price}`;
+    });
+
+    await sendEmail(
+      order.User.email,
+      `Order ${status} - Order ID ${order.id}`,
+      `Hello ${order.User.name},
+      
+      Your Order #${order.id} status has been updated.
+      New Status: ${status}
+
+      Order Details: ${orderDetails}
+
+      Total Amount: ₹${order.totalAmount}
+
+      Thank you for shopping with us!`
+    );
 
     res.json({ message: "Order status updated successfully", order });
   } catch (error) {
@@ -148,8 +178,11 @@ const getUserOrders = async (req, res) => {
 const getAllOrders = async (req, res) => {
   try {
     const orders = await Order.findAll({
-      include: [{ model: OrderItem, include: [Book] }],
-    });
+      include: [
+        { model: User, attributes: ["id","name"]},
+        { model: OrderItem, include: [Book] }
+      ],
+  });
 
     res.json({ orders });
   } catch (error) {

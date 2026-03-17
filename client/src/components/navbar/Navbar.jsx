@@ -1,7 +1,22 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "./Navbar.css";
+import { useState, useEffect } from "react";
 
 const Navbar = () => {
+
+  const [user, setUser] = useState(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+
+    if(storedUser && storedUser !== "undefined") {
+      setUser(JSON.parse(storedUser));
+    }else{
+      setUser(null);
+    }
+  },[location]);
+
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-lg p-3">
       <div className="container-fluid">
@@ -29,21 +44,35 @@ const Navbar = () => {
               <Link className="nav-link fw-semibold text-navbar fs-4 mx-2 link-light" to="/cart">Cart</Link>
             </li>
 
-            <li className="nav-item">
-              <Link className="btn btn-light btn-sm login-button px-3 fw-semibold fs-4 mx-2 rounded-3" to="/login">
-                Login
-              </Link>
-            </li>
+            {!user && (
+              <>
+                <li className="nav-item">
+                  <Link className="btn btn-light btn-sm login-button px-3 fw-semibold fs-4 mx-2 rounded-3" to="/login">
+                    Login
+                  </Link>
+                </li>
 
-            <li className="nav-item">
-              <Link className="btn btn-outline-light btn-sm px-3 fw-semibold fs-4 mx-2 rounded-3" to="/register">
-                Register
-              </Link>
-            </li>
+                <li className="nav-item">
+                  <Link className="btn btn-outline-light btn-sm px-3 fw-semibold fs-4 mx-2 rounded-3" to="/register">
+                    Register
+                  </Link>
+                </li>
+              </>
+            )}
 
-            <li className="nav-item">
-              <Link className="nav-link fw-semibold text-navbar fs-4 mx-2 link-light" to="/profile">Profile</Link>
-            </li>
+            {user && (
+              <>
+                <li className="nav-item">
+                  <Link className="nav-link fw-semibold text-navbar fs-4 mx-2 link-light" to="/profile">Profile</Link>
+                </li>
+              </>
+            )}
+
+            {user?.role === "admin" && (
+              <li className="nav-item">
+                <Link className="nav-link fw-semibold text-navbar fs-4 mx-2 link-light" to="/admin/dashboard">Dashboard</Link>
+              </li>
+            )}
 
           </ul>
         </div>
