@@ -34,9 +34,8 @@ const Home = () => {
 
     try {
       await addToCart(bookId, 1);
-
       alert("Book added to cart");
-      navigate("/cart");
+      navigate("/books");
     } catch (error) {
       console.error(error);
     }

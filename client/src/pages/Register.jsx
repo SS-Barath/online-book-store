@@ -34,6 +34,10 @@ const Register = () => {
             setLoading(true);
 
             const response = await registerUser(formData);
+
+            localStorage.setItem("token", response.data.token);
+            localStorage.setItem("user", JSON.stringify(response.data.user));
+
             navigate("/books");
         } catch (error) {
             const message = error.response?.data?.message || "Registration Failed";

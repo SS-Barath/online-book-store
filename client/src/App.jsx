@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import Navbar from "./components/navbar/Navbar";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -7,8 +8,12 @@ import Books from "./pages/Books";
 import Cart from "./pages/Cart";
 import Orders from "./pages/Orders";
 import AdminDashboard from "./pages/AdminDashboard";
-import Navbar from "./components/navbar/Navbar";
 import Profile from "./pages/Profile";
+import ManageUsers from "./pages/ManageUsers";
+import ManageOrders from "./pages/ManageOrders";
+import ManageBooks from "./pages/ManageBooks";
+import AdminRoute from "./components/adminroute/AdminRoute";
+
 
 function App() {
   return (
@@ -27,9 +32,31 @@ function App() {
 
         <Route path="/orders" element={<Orders />} />
 
-        <Route path="/profile" element={<Profile/>} />
+        <Route path="/profile" element={<Profile />} />
 
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/dashboard" element={
+          <AdminRoute>
+            <AdminDashboard />
+          </AdminRoute>
+        } />
+
+        <Route path="/admin/books" element={
+          <AdminRoute>
+            <ManageBooks />
+          </AdminRoute>
+        } />
+
+        <Route path="/admin/users" element={
+          <AdminRoute>
+            <ManageUsers />
+          </AdminRoute>
+        } />
+
+        <Route path="/admin/orders" element={
+          <AdminRoute>
+            <ManageOrders />
+          </AdminRoute>
+        } />
 
       </Routes>
     </BrowserRouter>

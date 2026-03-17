@@ -43,3 +43,29 @@ export const validateSignin = (formData) => {
 
     return errors;
 };
+
+export const validateAddress = (formData) => {
+    const errors = {};
+
+    if(!formData.address.trim()){
+        errors.address = "Address is required";
+    }
+
+    if(!formData.city.trim()){
+        errors.city = "City is required";
+    }
+
+    if(!formData.pincode.trim()){
+        errors.pincode = "Pincode is required";
+    }else if(!/^[0-9]{6}$/.test(formData.pincode)){
+        errors.pincode = "Enter valid 6 digit pincode";
+    };
+
+    if(!formData.phone.trim()){
+        errors.phone = "Phone Number is required";
+    }else if(!/^[0-9]{10}$/.test(formData.phone)){
+        errors.phone = "Enter a valid 10 digit phone number";
+    }
+
+    return errors;
+};
