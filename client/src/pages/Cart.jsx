@@ -4,15 +4,16 @@ import Button from "../components/button/Button";
 import InputField from "../components/inputfield/InputField";
 import { useNavigate } from "react-router-dom";
 import { placeOrder } from "../service/orderService";
+import { validateAddress } from "../helper/validateForm";
 
 const Cart = () => {
     const navigate = useNavigate();
     const [cartItems, setCartItems] = useState([]);
 
-    const [address, setAddress] = useState("");
-    const [city, setCity] = useState("");
-    const [pincode, setPinCode] = useState("");
-    const [phone, setPhone] = useState("");
+    const [errors, setErrors] = useState({});
+    const [deliveryData, setDeliveryData] = useState({ address: "", city: "", pincode: "", phone: "" });
+    const [paymentMethod, setPaymentMethod] = useState("");
+    const [paymentError, setPaymentError] = useState("");
 
     useEffect(() => {
         fetchCart();
@@ -36,8 +37,7 @@ const Cart = () => {
 
     const handlePlaceOrder = async () => {
         try {
-            const data = {address, city, pincode, phone};
-            await placeOrder(data);
+            await placeOrder(deliveryData);
             alert("Order Placed Successfully! Check your mail.");
             navigate("/orders");
         } catch (error) {
@@ -45,12 +45,33 @@ const Cart = () => {
         }
     };
 
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        setDeliveryData({ ...deliveryData, [name]: value });
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+
+        const validationErrors = validateAddress(deliveryData);
+        setErrors(validationErrors);
+
+        if(!paymentMethod){
+            setPaymentError("Please select payment option");
+        }
+
+        if (Object.keys(validationErrors).length !== 0 || !paymentMethod) return;
+
+        handlePlaceOrder();
+    };
+
     return (
         <div className="container mt-5">
-            <h2 className="text-center mb-4">Your Cart</h2>
+            <h2 className="text-center mb-4 fw-bold">Your Cart</h2>
 
             {cartItems.length === 0 ? (
-                <p className="text-center">Cart is empty</p>
+                <p className="text-center fw-bold">Cart is empty</p>
             ) : (
                 <div className="row">
                     {cartItems.map((item) => (
@@ -68,20 +89,50 @@ const Cart = () => {
                             </div>
                         </div>
                     ))}
-                    <div className="text-center mt-3">
-                        <h4> Total: ₹{totalPrice}</h4>
+                    <div className="text-center mt-3 mb-3">
+                        <h4 className="fw-bold fs-2"> Total Amount: ₹{totalPrice}</h4>
                     </div>
 
-                    <h4 className="text-center mt-5 fs-3 fw-bold">Delivery Address</h4>
+                    <div className="row mt-3">
+                        <div className="col-md-6">
+                            <div className="card p-3 h-100">
+                                <h4 className="text-center mt-3 fs-4 fw-bold">Delivery Address</h4>
 
-                    <InputField type="text" placeholder="Address" className="form-control mb-2 p-3 " value={address} onChange={(e) => setAddress(e.target.value)} />
-                    <InputField type="text" placeholder="City" className="form-control mb-2 p-3" value={city} onChange={(e) => setCity(e.target.value)} />
-                    <InputField type="text" placeholder="Pincode" className="form-control mb-2 p-3" value={pincode} onChange={(e) => setPinCode(e.target.value)} />
-                    <InputField type="text" placeholder="Phone Number" className="form-control mb-2 p-3" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                                <InputField name="address" placeholder="Address" className="form-control mb-2 p-3 " value={deliveryData.address} onChange={handleChange} />
+                                {errors.address && <small className="text-danger fw-bold">{errors.address}</small>}
 
-                    
+                                <InputField name="city" placeholder="City" className="form-control mb-2 p-3" value={deliveryData.city} onChange={handleChange} />
+                                {errors.city && <small className="text-danger fw-bold">{errors.city}</small>}
+
+                                <InputField name="pincode" placeholder="Pincode" className="form-control mb-2 p-3" value={deliveryData.pincode} onChange={handleChange} />
+                                {errors.pincode && <small className="text-danger fw-bold">{errors.pincode}</small>}
+
+                                <InputField name="phone" placeholder="Phone Number" className="form-control mb-2 p-3" value={deliveryData.phone} onChange={handleChange} />
+                                {errors.phone && <small className="text-danger fw-bold">{errors.phone}</small>}
+                            </div>
+                        </div>
+
+                        <div className="col-md-6">
+                            <div className="card p-3 h-100">
+                                <h4 className="text-center fs-4 fw-bold mb-3 mt-3">Payment Method</h4>
+
+                                <div className="form-check fs-5 mt-3">
+                                    <input className="form-check-input" type="radio" name="paymentMethod" value="COD" checked={paymentMethod === "COD"} onChange={(e) => { 
+                                        setPaymentMethod(e.target.value); 
+                                        setPaymentError("");
+                                        }}  
+                                    />
+                                    <label className="form-check-label" htmlFor="cod">
+                                        Cash On Delivery(COD)
+                                    </label>
+                                </div>
+                                {paymentError && (<small className="text-danger fw-bold">{paymentError}</small>)}
+                            </div>
+                        </div>
+                    </div>
+
                     <div className="text-center my-3">
-                        <Button className="btn btn-outline-success fw-bold mt-2 p-3 w-25 fs-4 mb-3" text="Place Order" onClick={handlePlaceOrder} />
+                        <Button className="btn btn-outline-success fw-bold mt-2 p-3 w-25 fs-4 mb-3" text="Place Order" onClick={handleSubmit} />
                     </div>
                 </div>
             )}

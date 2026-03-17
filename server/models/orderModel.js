@@ -1,6 +1,5 @@
 const { DataTypes, Model } = require("sequelize");
 const sequelize = require("../config/connection");
-const { User } = require("./userModel");
 
 class Order extends Model {}
 
@@ -47,8 +46,5 @@ Order.init(
         timestamps: true
     }
 );
-
-User.hasMany(Order, {foreignKey: "userId"});
-Order.belongsTo(User, {foreignKey: "userId"});
 
 module.exports = { Order };

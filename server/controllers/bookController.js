@@ -1,5 +1,6 @@
 const { Book } = require("../models/bookModel");
 const { Op } = require("sequelize");
+const { OrderItem } = require("../models/orderItemModel");
 
 const addBook = async (req, res) => {
   try {
@@ -117,12 +118,24 @@ const filterBook = async(req, res) => {
 
 const deleteBook = async (req, res) => {
   try {
-    const book = await Book.findByPk(req.params.id);
+    const bookId = req.params.id;
+
+    const book = await Book.findByPk(bookId);
 
     if (!book) {
       return res.status(404).json({ message: "Book not found" });
     }
 
+    const purchasedBook = await OrderItem.findOne({
+      where: {bookId: bookId}
+    });
+
+    if(purchasedBook){
+      return res.status(400).json({
+        message: "This book has been purchased by users. Cannot delete."
+      });
+    }
+    
     await book.destroy();
     res.status(200).json({ message: "Book deleted successfully" });
   } catch (error) {
