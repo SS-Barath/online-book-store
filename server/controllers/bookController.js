@@ -1,18 +1,27 @@
 const { Book } = require("../models/bookModel");
 const { Op } = require("sequelize");
 const { OrderItem } = require("../models/orderItemModel");
+const { Category } = require("../models/categoryModel");
 
 const addBook = async (req, res) => {
   try {
-    if(!req.file){
-        return res.status(400).json({ message: "Image is requried"});
+    if (!req.file) {
+      return res.status(400).json({ message: "Image is requried" });
     }
 
-    const { title, author, description, price, category, stock } = req.body;
+    const { title, author, description, price, categoryId, stock } = req.body;
 
     const image = `/uploads/${req.file.filename}`;
 
-    const book = await Book.create({ title, author, description, price, category, stock, image });
+    const book = await Book.create({
+      title,
+      author,
+      description,
+      price,
+      categoryId,
+      stock,
+      image,
+    });
 
     res.status(201).json({ message: "Book Created Successfully", book });
   } catch (error) {
@@ -22,10 +31,17 @@ const addBook = async (req, res) => {
 
 const getAllBooks = async (req, res) => {
   try {
-    const books = await Book.findAll();
+    const books = await Book.findAll({
+      include: [
+        {
+          model: Category,
+          attributes: ["id", "name"],
+        },
+      ],
+    });
     res.status(200).json({ books });
   } catch (error) {
-    console.error(error);
+    console.error("Error: ",error);
     res.status(500).json({ message: "Internal Server error" });
   }
 };
@@ -70,7 +86,7 @@ const searchBook = async (req, res) => {
 
 const updateBook = async (req, res) => {
   try {
-    const { title, author, description, price, category, stock } = req.body;
+    const { title, author, description, price, categoryId, stock } = req.body;
 
     const book = await Book.findByPk(req.params.id);
 
@@ -80,12 +96,20 @@ const updateBook = async (req, res) => {
 
     let image = book.image;
 
-    if(req.file) {
+    if (req.file) {
       image = `/uploads/${req.file.filename}`;
     }
 
-    await book.update({ title, author, description, price, category, stock, image });
-    
+    await book.update({
+      title,
+      author,
+      description,
+      price,
+      categoryId,
+      stock,
+      image,
+    });
+
     res.status(200).json({ message: "Book updated successfully", book });
   } catch (error) {
     console.error(error);
@@ -93,27 +117,43 @@ const updateBook = async (req, res) => {
   }
 };
 
-const filterBook = async(req, res) => {
-    try {
-        const { minPrice, maxPrice, category } = req.query;
+const filterBook = async (req, res) => {
+  try {
+    const { minPrice, maxPrice, categoryId } = req.query;
 
-        const filters = {};
+    let query = {};
 
-        if(minPrice && maxPrice) {
-            filters.price = {[Op.between]: [minPrice, maxPrice]};
-        }
+    if (minPrice || maxPrice) {
+      query.price = {};
 
-        if(category) {
-            filters.category = category;
-        }
+      if (minPrice) {
+        query.price[Op.gte] = Number(minPrice);
+      }
 
-        const books = await Book.findAll({ where: filters});
-
-        res.status(200).json({ books });
-    }catch(error){
-        console.error(error);
-        res.status(500).json({ message: error.message});
+      if (maxPrice) {
+        query.price[Op.lte] = Number(maxPrice);
+      }
     }
+
+    if (categoryId) {
+      query.categoryId = categoryId;
+    }
+
+    const books = await Book.findAll({
+      where: query,
+      include: [
+        {
+          model: Category,
+          attributes: ["id", "name"],
+        },
+      ],
+    });
+
+    res.status(200).json({ books });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: error.message });
+  }
 };
 
 const deleteBook = async (req, res) => {
@@ -127,15 +167,15 @@ const deleteBook = async (req, res) => {
     }
 
     const purchasedBook = await OrderItem.findOne({
-      where: {bookId: bookId}
+      where: { bookId: bookId },
     });
 
-    if(purchasedBook){
+    if (purchasedBook) {
       return res.status(400).json({
-        message: "This book has been purchased by users. Cannot delete."
+        message: "This book has been purchased by users. Cannot delete.",
       });
     }
-    
+
     await book.destroy();
     res.status(200).json({ message: "Book deleted successfully" });
   } catch (error) {
@@ -144,4 +184,12 @@ const deleteBook = async (req, res) => {
   }
 };
 
-module.exports = { addBook, getAllBooks, getBookById, searchBook, updateBook, filterBook, deleteBook };
+module.exports = {
+  addBook,
+  getAllBooks,
+  getBookById,
+  searchBook,
+  updateBook,
+  filterBook,
+  deleteBook,
+};

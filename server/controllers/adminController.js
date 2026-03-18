@@ -7,11 +7,11 @@ require("dotenv").config();
 
 const createAdmin = async(req, res) => {
     try{
-        if(req.headers.secret !== process.env.ADMIN_SECRET_KEY){
-            return res.status(403).json({message: "Not allowed"});
-        }
+        const { name, email, password } = req.body;
 
-        const {name,email,password} = req.body;
+        if(!name || !email || !password) {
+            return res.status(400).json({message: "All fields are required"});
+        }
 
         const existingUser = await User.findOne({where: {email}});
 
@@ -27,6 +27,8 @@ const createAdmin = async(req, res) => {
             password: hashedPassword,
             role: "admin"
         });
+
+        // const { password: _, ...adminData} = admin.dataValues;
 
         res.status(201).json({
             message: "Admin created successfully",admin
