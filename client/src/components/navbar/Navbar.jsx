@@ -16,7 +16,7 @@ const Navbar = () => {
       setUser(null);
     }
   },[location]);
-
+  
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-lg p-3">
       <div className="container-fluid">
@@ -67,8 +67,8 @@ const Navbar = () => {
                 </li>
               </>
             )}
-
-            {user?.role === "admin" && (
+            
+            {(user?.role === "admin" || user?.role === "super-admin") && (
               <li className="nav-item">
                 <Link className="nav-link fw-semibold text-navbar fs-4 mx-2 link-light" to="/admin/dashboard">Dashboard</Link>
               </li>
@@ -76,7 +76,6 @@ const Navbar = () => {
 
           </ul>
         </div>
-
       </div>
     </nav>
   );

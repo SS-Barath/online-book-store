@@ -5,6 +5,7 @@ import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import "./Books.css";
 import { addToCart } from "../service/cartService";
+import { getAllCategories } from "../service/categoryService";
 
 const Books = () => {
     const navigate = useNavigate();
@@ -13,9 +14,11 @@ const Books = () => {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
     const [category, setCategory] = useState("");
+    const [categories, setCategories] = useState([]);
 
     useEffect(() => {
         fetchBooks();
+        fetchCategories();
     }, []);
 
     const fetchBooks = async () => {
@@ -23,6 +26,15 @@ const Books = () => {
             const data = await getAllBooks();
             setBooks(data.books);
         } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const fetchCategories = async () => {
+        try {
+            const data = await getAllCategories();
+            setCategories(data.categories);
+        }catch(error){
             console.error(error);
         }
     };
@@ -43,7 +55,13 @@ const Books = () => {
 
     const handleFilter = async () => {
         try {
-            const data = await filterBooks(minPrice, maxPrice, category);
+            const filters = {};
+
+            if(minPrice) filters.minPrice = minPrice;
+            if(maxPrice) filters.maxPrice = maxPrice;
+            if(category) filters.categoryId = category;
+ 
+            const data = await filterBooks(filters);
             setBooks(data.books);
         } catch (error) {
             console.error(error);
@@ -89,13 +107,10 @@ const Books = () => {
                 <div className="col-lg-3 col-md-6">
                     <select className="form-control" value={category} onChange={(e) => setCategory(e.target.value)}>
                         <option value="">All Categories</option>
-                        <option value="Classic Fiction">Classic Fiction</option>
-                        <option value="Fantasy">Fantasy</option>
-                        <option value="Sci-Fi">Sci-Fi</option>
-                        <option value="Self-Help">Self-Help</option>
-                        <option value="Thriller">Thriller</option>
-                        <option value="Non-Fiction">Non-Fiction</option>
-                    </select>
+                        {categories.map((cat) => (
+                            <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        ))}
+                     </select>
                 </div>
 
                 <div className="col-lg-2 col-md-6">
@@ -112,7 +127,7 @@ const Books = () => {
                                 <h5>{book.title}</h5>
                                 <p className="text-muted">{book.author}</p>
                                 <p className="fw-bold">₹{book.price}</p>
-                                <p className={book.stock > 0 ? "text-sucess" : "text-danger"}> {book.stock > 0 ? `In Stock : ${book.stock}` : "Out of Stock"}</p>
+                                <p className={book.stock > 0 ? "text-success" : "text-danger"}> {book.stock > 0 ? `In Stock : ${book.stock}` : "Out of Stock"}</p>
 
                                 <Button className="btn btn-outline-danger fw-bold w-100" disabled={book.stock === 0} text="Add to Cart" onClick={() => handleAddToCart(book.id)} />
                             </div>

@@ -28,6 +28,7 @@ const Home = () => {
     const token = localStorage.getItem("token");
 
     if (!token) {
+      alert("Please Login First!");
       navigate("/login");
       return;
     }

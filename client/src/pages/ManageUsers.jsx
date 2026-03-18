@@ -7,6 +7,8 @@ const ManageUsers = () => {
     const [users, setUsers] = useState([]);
     const navigate = useNavigate();
 
+    const currentUser = JSON.parse(localStorage.getItem("user")) || {};
+
     useEffect(() => {
         fetchUsers();
     }, []);
@@ -27,7 +29,8 @@ const ManageUsers = () => {
             await deleteUser(id);
             fetchUsers();
         }catch(error) {
-            alert("User has purchased books. Cannot delete.");
+            console.log(error.response);
+            alert(error.response?.data?.message || "Something went wrong");
         }
     };
 
@@ -53,7 +56,14 @@ const ManageUsers = () => {
 
                     <tbody>
 
-                        {users.map((user) => (
+                        {users.filter((user) => {
+                            // if(user.id === currentUser.id) return false;
+
+                            if(currentUser.role === "admin" && user.role !== "user") return false;
+
+                            return true;
+                        })
+                        .map((user) => (
                             <tr key={user.id}>
                                 <td>{user.id}</td>
                                 <td>{user.name}</td>

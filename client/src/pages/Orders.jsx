@@ -49,7 +49,7 @@ const Orders = () => {
                                 </div>
                             ))}
 
-                            <h5 className="text-end">
+                            <h5 className="text-end fs-3 fw-bold">
                                 Total: {order.totalAmount}
                             </h5>
                         </div>
