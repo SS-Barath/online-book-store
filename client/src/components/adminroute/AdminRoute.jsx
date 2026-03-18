@@ -7,7 +7,7 @@ const AdminRoute = ({ children }) => {
         return <Navigate to = "/login" />;
     }
 
-    if (user.role !== "admin") {
+    if (user.role !== "admin" && user.role !== "super-admin") {
         return <Navigate to = "/" />;
     }
 

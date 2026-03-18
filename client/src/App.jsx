@@ -13,6 +13,7 @@ import ManageUsers from "./pages/ManageUsers";
 import ManageOrders from "./pages/ManageOrders";
 import ManageBooks from "./pages/ManageBooks";
 import AdminRoute from "./components/adminroute/AdminRoute";
+import Admin from "./pages/Admin";
 
 
 function App() {
@@ -55,6 +56,12 @@ function App() {
         <Route path="/admin/orders" element={
           <AdminRoute>
             <ManageOrders />
+          </AdminRoute>
+        } />
+
+        <Route path="/admin/create-admin" element={
+          <AdminRoute>
+            <Admin />
           </AdminRoute>
         } />
 
