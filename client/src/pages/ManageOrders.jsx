@@ -85,7 +85,7 @@ const ManageOrders = () => {
                                 <td>{order.phone}</td>
                                 <td>{getStatusBadge(order.status)}</td>
                                 <td>
-                                    <select className="form-control text-center" value={order.status} onChange={(e) => handleStatusChange(order.id, e.target.value)}>
+                                    <select className="form-control text-center" value={order.status} onChange={(e) => handleStatusChange(order.id, e.target.value)} disabled={order.status === "Cancelled"}>
                                         <option value="Pending">Pending</option>
                                         <option value="Shipped">Shipped</option>
                                         <option value="Delivered">Delivered</option>

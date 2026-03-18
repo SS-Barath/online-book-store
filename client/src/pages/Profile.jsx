@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import Button from "../components/button/Button";
 import InputField from "../components/inputfield/InputField";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { updateProfile } from "../service/authService";
 
 const Profile = () => {
@@ -33,7 +33,7 @@ const Profile = () => {
         });
     };
 
-    const handleSave = async() => {
+    const handleSave = async () => {
         try {
             const response = await updateProfile(formData);
 
@@ -71,9 +71,12 @@ const Profile = () => {
                     {isEdit ? (<InputField type="email" name="email" className="form-control" value={formData.email} onChange={handleChange} />) : (user.email)}
                 </div>
 
-                <div className="mb-3">
-                    <strong> Role: </strong> {user.role}
-                </div>                
+                {(user.role === "admin" || user.role === "super-admin") && (
+                    <div className="mb-3">
+                        <strong> Role: </strong> {user.role}
+                    </div>
+                )}
+
             </div>
 
             <div className="text-center my-4">
@@ -87,8 +90,15 @@ const Profile = () => {
             <div className="text-center">
                 <Button className="btn btn-warning mt-3 px-4 py-3 fs-3 w-75 fw-bold" text="Your Orders" onClick={() => navigate('/orders')} />
             </div>
-        </div>
 
+            <div className="text-center mb-3">
+                {user.role === "super-admin" && (
+                    <Link to="/admin/create-admin">
+                        <Button className="btn btn-danger mt-3 px-4 py-3 fs-3 w-75 fw-bold" text="Create Admin" />
+                    </Link>
+                )}
+            </div>
+        </div>
     );
 };
 

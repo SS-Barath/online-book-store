@@ -10,9 +10,10 @@ export const searchBooks = async(title) => {
     return res.data;
 };
 
-export const filterBooks = async (minPrice, maxPrice, category) => {
+export const filterBooks = async (filters) => {
+    const query = new URLSearchParams(filters).toString();
     const res = await api.get(
-        `/books/filter?minPrice=${minPrice}&maxPrice=${maxPrice}&category=${category}`);
+        `/books/filter?${query}`);
     return res.data;
 }
 
