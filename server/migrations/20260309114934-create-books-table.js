@@ -25,8 +25,15 @@ module.exports = {
         type: Sequelize.DECIMAL(10,2),
         allowNull: false
       },
-      category: {
-        type: Sequelize.STRING,
+      categoryId: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: "categories",
+          key: "id",
+        },
+        onUpdate: "CASCADE",
+        onDelete: "SET NULL",
       },
       stock: {
         type: Sequelize.INTEGER,

@@ -25,8 +25,13 @@ Book.init(
             type: DataTypes.DECIMAL(10,2),
             allowNull: false,
         },
-        category: {
-            type: DataTypes.STRING,
+        categoryId: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            references: {
+                model: "categories",
+                key: "id",
+            },
         },
         stock: {
             type: DataTypes.INTEGER,

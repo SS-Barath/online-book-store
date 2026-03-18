@@ -152,12 +152,25 @@ const updateProfile = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
+    const currentUser = req.user;
     const userId = req.params.id;
 
     const user = await User.findByPk(userId);
 
     if (!user) {
       return res.status(404).json({ message: "User Not Found" });
+    }
+
+    if(currentUser.role === "admin" && user.role != "user") {
+      return res.status(403).json({message: "Admin can only delete normal users.",});
+    }
+
+    if(currentUser.role == "user"){
+      return res.status(403).json({message: "Users are not allowed to delete anyone",});
+    }
+
+    if(currentUser.id === user.id){
+      return res.status(400).json({message: "You cannot delete your own account",});
     }
 
     const userOrders = await Order.findOne({ where: {userId: userId}});
