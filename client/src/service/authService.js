@@ -12,3 +12,13 @@ export const updateProfile = async (data) => {
     const res = await api.put("/auth/profile",data);
     return res.data;
 };
+
+export const verifyCurrentPassword = async (data) => {
+    const res = await api.post("/auth/verify-password",data);
+    return res.data;
+};
+
+export const updatePassword = async (data) => {
+    const res = await api.put("/auth/update-password",data);
+    return res.data;
+};

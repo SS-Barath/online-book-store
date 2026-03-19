@@ -1,0 +1,57 @@
+.profile-page {
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    padding: 3rem 1rem;
+}
+
+.profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    font-size: 1.6rem;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+}
+
+.profile-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #6c757d;
+    margin-bottom: 0.1rem;
+}
+
+.form-control.is-invalid,
+.form-control.is-valid {
+    background-image: none !important;
+}
+
+/* Smooth slide-in for new password fields */
+.password-new-section {
+    animation: slideDown 0.25s ease;
+}
+
+.pwd-wrapper .form-control {
+    padding-right: 2.5rem;
+}
+
+.pwd-eye {
+    right: 0.75rem;
+    top: 70%;            
+    transform: translateY(-50%);
+    z-index: 10;       
+    color: #6c757d;
+} 
+
+.pwd-eye:hover {
+    color: #212529;
+}
+
+.pass-label{
+    margin-bottom: 10px;
+}
+
+.verify-button {
+    margin-top: 24px;
+}
