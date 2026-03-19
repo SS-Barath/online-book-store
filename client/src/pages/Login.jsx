@@ -43,7 +43,7 @@ const Login = () => {
             if(response.data.user.role === 'admin'){
                 navigate('/admin/dashboard');
             }else{
-                navigate("/profile");
+                navigate("/");
             }
         } catch (error) {
             const message = error?.response?.data?.message || "Invalid email or password";

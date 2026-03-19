@@ -5,6 +5,7 @@ import Footer from "../components/footer/Footer";
 import { addToCart } from "../service/cartService";
 import { getAllBooks } from "../service/bookService";
 import { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -28,14 +29,14 @@ const Home = () => {
     const token = localStorage.getItem("token");
 
     if (!token) {
-      alert("Please Login First!");
+      toast.warning("Please Login First!");
       navigate("/login");
       return;
     }
 
     try {
       await addToCart(bookId, 1);
-      alert("Book added to cart");
+      toast.success("Book added to cart");
       navigate("/books");
     } catch (error) {
       console.error(error);

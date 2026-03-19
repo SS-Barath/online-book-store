@@ -6,6 +6,7 @@ import Button from "../components/button/Button";
 import "./Books.css";
 import { addToCart } from "../service/cartService";
 import { getAllCategories } from "../service/categoryService";
+import { toast } from "react-toastify";
 
 const Books = () => {
     const navigate = useNavigate();
@@ -72,14 +73,14 @@ const Books = () => {
         const token = localStorage.getItem("token");
 
         if(!token){
-            alert("Please Login first");
+            toast.warning("Please Login first");
             navigate("/login");
             return;
         }
 
         try {
             await addToCart(bookId, 1);
-            alert("Book Added to Cart");
+            toast.success("Book Added to Cart");
         }catch(error){
             console.error(error);
         }

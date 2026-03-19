@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 
 import Navbar from "./components/navbar/Navbar";
 import Home from "./pages/Home";
@@ -20,6 +21,8 @@ function App() {
   return (
     <BrowserRouter>
       <Navbar />
+
+      <ToastContainer position="top-right" autoClose={3000} />
       <Routes>
         <Route path="/" element={<Home />} />
 

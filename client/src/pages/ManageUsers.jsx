@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getAllUsers, deleteUser } from "../service/adminService";
 import Button from "../components/button/Button";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const ManageUsers = () => {
     const [users, setUsers] = useState([]);
@@ -23,15 +24,28 @@ const ManageUsers = () => {
     };
 
     const handleDeleteUser = async (id) => {
-        if (!window.confirm("Are you sure to delete this user?")) return;
+        toast(({ closeToast }) => (
+                <div>
+                    <p>Are you sure to delete this user?</p>
 
-        try{
-            await deleteUser(id);
-            fetchUsers();
-        }catch(error) {
-            console.log(error.response);
-            alert(error.response?.data?.message || "Something went wrong");
-        }
+                    <div className="d-flex gap-2 mt-2">
+                        <Button className="btn btn-danger btn-sm" text="Yes" onClick={async () => {
+                            try {
+                                await deleteUser(id);
+                                toast.success("User deleted successfully!");
+                                fetchUsers();
+                            } catch (error) {
+                                console.log(error.response);
+                                toast.error(error.response?.data?.message || "Something went wrong");
+                            }
+                            closeToast();
+                        }} />
+
+                        <Button className="btn btn-secondary btn-sm" text="Cancel" onClick={closeToast} />
+                    </div>
+                </div>
+            )
+        );   
     };
 
     return (
@@ -59,21 +73,21 @@ const ManageUsers = () => {
                         {users.filter((user) => {
                             // if(user.id === currentUser.id) return false;
 
-                            if(currentUser.role === "admin" && user.role !== "user") return false;
+                            if (currentUser.role === "admin" && user.role !== "user") return false;
 
                             return true;
                         })
-                        .map((user) => (
-                            <tr key={user.id}>
-                                <td>{user.id}</td>
-                                <td>{user.name}</td>
-                                <td>{user.email}</td>
-                                <td>{user.role}</td>
-                                <td>
-                                    <Button className="btn btn-danger btn-sm fw-bold" text="Delete" onClick={() => handleDeleteUser(user.id)} />
-                                </td>
-                            </tr>
-                        ))}
+                            .map((user) => (
+                                <tr key={user.id}>
+                                    <td>{user.id}</td>
+                                    <td>{user.name}</td>
+                                    <td>{user.email}</td>
+                                    <td>{user.role}</td>
+                                    <td>
+                                        <Button className="btn btn-danger btn-sm fw-bold" text="Delete" onClick={() => handleDeleteUser(user.id)} />
+                                    </td>
+                                </tr>
+                            ))}
                     </tbody>
                 </table>
             </div>

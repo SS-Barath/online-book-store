@@ -5,6 +5,7 @@ import InputField from "../components/inputfield/InputField";
 import { useNavigate } from "react-router-dom";
 import { placeOrder } from "../service/orderService";
 import { validateAddress } from "../helper/validateForm";
+import { toast } from "react-toastify";
 
 const Cart = () => {
     const navigate = useNavigate();
@@ -38,7 +39,7 @@ const Cart = () => {
     const handlePlaceOrder = async () => {
         try {
             await placeOrder(deliveryData);
-            alert("Order Placed Successfully! Check your mail.");
+            toast.success("Order Placed Successfully! Check your mail.");
             navigate("/orders");
         } catch (error) {
             console.error(error);
