@@ -69,3 +69,26 @@ export const validateAddress = (formData) => {
 
     return errors;
 };
+
+export const validateCurrentPassword = (currentPassword) => {
+    if(!currentPassword) return "Please enter your current password.";
+    return null;
+};
+
+export const validateNewPassword = (newPassword, confirmPassword) => {
+    const errors = {};
+
+    if(!newPassword){
+        errors.newPassword = "New Password is required";
+    }else if(newPassword.length < 8){
+        errors.newPassword = "Password must be atleast 8 characters";
+    }
+
+    if(!confirmPassword) {
+        errors.confirmPassword = "Please confirm you new password";
+    }else if(newPassword !== confirmPassword){
+        errors.confirmPassword = "Passwords does not match";
+    }
+
+    return errors;
+};

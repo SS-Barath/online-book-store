@@ -1,7 +1,6 @@
 const bcrypt = require("bcrypt");
 const { User } = require("../models/userModel");
 const { Order } = require("../models/orderModel");
-
 const generateToken = require("../utils/token");
 
 const registerUser = async (req, res) => {
@@ -11,9 +10,7 @@ const registerUser = async (req, res) => {
     const { name, email, password } = req.body;
 
     if (!name || !email || !password) {
-      return res
-        .status(400)
-        .json({ error: "Name, email and password cannot be empty" });
+      return res.status(400).json({ error: "Name, email and password cannot be empty" });
     }
 
     const existingUser = await User.findOne({ where: { email } });
@@ -89,18 +86,14 @@ const getCurrentUser = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(400).json({
-        message: "User not found",
-      });
+      return res.status(400).json({message: "User not found",});
     }
 
     res.status(200).json({ user });
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
-      message: "Internal server error",
-    });
+    res.status(500).json({message: "Internal server error",});
   }
 };
 
@@ -147,6 +140,67 @@ const updateProfile = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+const verifyCurrentPassword = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { currentPassword } = req.body;
+
+    if(!currentPassword){
+      return res.status(400).json({message: "Current password is required"});
+    }
+
+    const user = await User.findByPk(userId);
+    if(!user){
+      return res.status(404).json({message: "User not found"});
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+
+    if(!isMatch){
+      return res.status(400).json({message: "Incorrect password. Please try again."});
+    }
+
+    res.status(200).json({message: "Password verified"});
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({message: "Internal Server Error"});
+  }
+};
+
+const updatePassword = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const {currentPassword, newPassword } = req.body;
+
+    if(!currentPassword || !newPassword) {
+      return res.status(400).json({message: "All fields are required"});
+    }
+
+    if(newPassword.length < 8) {
+      return res.status(400).json({message: "New password must be atleast 8 characters"});
+    }
+    const user = await User.findByPk(userId);
+
+    if(!user){
+      return res.status(404).json({message: "User not found"});
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+
+    if(!isMatch){
+      return res.status(400).json({message: "Incorrect current password"});
+    }
+
+    user.password = await bcrypt.hash(newPassword,10);
+    await user.save();
+
+    res.status(200).json({message: "Password updated successully"});
+  }catch(error){
+    console.error(error);
+    res.status(500).json({message: "Internal Server Error"});
   }
 };
 
@@ -197,5 +251,7 @@ module.exports = {
   getCurrentUser,
   getAllUsers,
   updateProfile,
+  verifyCurrentPassword,
+  updatePassword,
   deleteUser,
 };
