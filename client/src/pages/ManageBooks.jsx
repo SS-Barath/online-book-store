@@ -4,6 +4,7 @@ import Button from "../components/button/Button";
 import { useNavigate } from "react-router-dom";
 import { createCategory, getAllCategories, updateCategory, deleteCategory } from "../service/categoryService";
 import InputField from "../components/inputfield/InputField";
+import { toast } from "react-toastify";
 
 const ManageBooks = () => {
     const navigate = useNavigate();
@@ -46,7 +47,7 @@ const ManageBooks = () => {
         e.preventDefault();
 
         if(!categoryName){
-            alert("Category name required");
+            toast.error("Category name required");
             return;
         }
 
@@ -62,12 +63,27 @@ const ManageBooks = () => {
     };
 
     const handleDeleteCategory = async (id) => {
-        try {
-            await deleteCategory(id);
-            fetchCategories();
-        } catch (error) {
-            alert("Category has books.Cannot delete.");
-        }
+        toast(({closeToast}) => (
+            <div>
+                <p>Delete this category?</p>
+
+                <div className="d-flex gap-2 mt-2">
+                    <Button className="btn btn-danger btn-sm" text="Yes" onClick={async() => {
+                        try {
+                            await deleteCategory(id);
+                            toast.success("Category Deleted");
+                            fetchCategories();
+                        } catch(error) {
+                            toast.error("Category has books.Cannot delete");
+                        }
+                        closeToast();
+                    }}
+                />
+
+                <Button className="btn btn-secondary btn-sm" text="Cancel" onClick={closeToast} />
+                </div>
+            </div>
+        ))
     };
 
     const handleSubmit = async (e) => {
@@ -109,14 +125,30 @@ const ManageBooks = () => {
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure to delete this book?")) return;
+        toast(({closeToast}) => {
+            return (
+            <div>
+                <p>Are you sure to delete this book?</p>
 
-        try {
-            await deleteBook(id);
-            fetchBooks();
-        } catch (error) {
-            alert("This book has been purchased by users. Cannot delete.");
-        }
+                <div className="d-flex gap-2 mt-2">
+                    <Button className="btn btn-danger btn-sm" text="Yes" onClick={async () => {
+                        try {
+                            await deleteBook(id);
+                            toast.success("Book deleted successfully!");
+                            fetchBooks();
+                        }catch(error){
+                            toast.error("This book has been purchased. Cannot delete.");
+                        }
+
+                        closeToast();
+                    }}
+                    />
+
+                    <Button className="btn btn-secondary btn-sm" text="Cancel" onClick={closeToast} />
+                </div>
+            </div>
+            )
+        });
     };
 
     return (

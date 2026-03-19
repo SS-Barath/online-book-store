@@ -3,6 +3,7 @@ import Button from "../components/button/Button";
 import InputField from "../components/inputfield/InputField";
 import { Link, useNavigate } from "react-router-dom";
 import { updateProfile } from "../service/authService";
+import { toast } from "react-toastify";
 
 const Profile = () => {
     const [user, setUser] = useState(null);
@@ -40,7 +41,7 @@ const Profile = () => {
             const updatedUser = response.user;
 
             setUser(updatedUser);
-            alert("Profile Updated Successfully!");
+            toast.success("Profile Updated Successfully!");
             localStorage.setItem("user", JSON.stringify(updatedUser));
             setIsEdit(false);
         } catch (error) {
