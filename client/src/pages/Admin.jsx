@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import { validateRegister } from "../helper/validateForm";
+import { toast } from "react-toastify";
 
 const Admin = () => {
     const navigate = useNavigate();
@@ -41,7 +42,7 @@ const Admin = () => {
             console.log(formData);
             console.log(validationErrors);
 
-            alert("Admin created successfully!");
+            toast.success("Admin created successfully!");
 
             navigate("/admin/dashboard");
 
