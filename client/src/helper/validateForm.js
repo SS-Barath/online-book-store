@@ -15,8 +15,8 @@ export const validateRegister = (formData) => {
 
     if (!formData.password) {
         errors.password = "Password is required";
-    } else if (formData.password.length < 8) {
-        errors.password = "Password must be at least 8 characters";
+    } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,15}$/.test(formData.password)) {
+        errors.password = "Password must be 8 - 15 characters, include uppercase, lowercase, numbers & special character.";
     }
 
     if (!formData.confirmPassword) {
@@ -80,8 +80,8 @@ export const validateNewPassword = (newPassword, confirmPassword) => {
 
     if(!newPassword){
         errors.newPassword = "New Password is required";
-    }else if(newPassword.length < 8){
-        errors.newPassword = "Password must be atleast 8 characters";
+    }else if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%?&])[A-Za-z\d@!%*?&]{8,15}$/.test(newPassword)){
+        errors.newPassword = "Password must be 8-15 characters, include uppercase, lowercase, numbers & special character.";
     }
 
     if(!confirmPassword) {

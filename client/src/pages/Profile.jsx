@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { updateProfile, verifyCurrentPassword, updatePassword } from "../service/authService";
+import { updateProfile, verifyCurrentPassword, updatePassword, getCurrentUser } from "../service/authService";
 import { validateCurrentPassword, validateNewPassword } from "../helper/validateForm";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
@@ -32,12 +32,25 @@ const Profile = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const userData = localStorage.getItem("user");
-        if (userData && userData !== "undefined") {
-            const parsedUser = JSON.parse(userData);
-            setUser(parsedUser);
-            setFormData({ name: parsedUser.name, email: parsedUser.email });
-        }
+        const fetchUser = async () => {
+            const token = localStorage.getItem("token");
+
+            if(!token){
+                navigate("/login");
+                return;
+            }
+
+            try {
+                const { user } = await getCurrentUser();
+                setUser(user);
+                setFormData({ name: user.name, email: user.email });
+            } catch (error) {
+                console.error(error);
+                navigate("/login");
+            }
+        };
+
+        fetchUser();
     }, []);
 
     if (!user) {
@@ -57,7 +70,6 @@ const Profile = () => {
             const response = await updateProfile(formData);
             const updatedUser = response.user;
             setUser(updatedUser);
-            localStorage.setItem("user", JSON.stringify(updatedUser));
             toast.success("Profile Updated Successfully!");
             setIsEdit(false);
         } catch (error) {
@@ -210,7 +222,7 @@ const Profile = () => {
                                                 <Button className="pwd-eye border-0 cursor-pointer bg-transparent position-absolute p-0 lh-1" type="button" onClick={() => setPwd((pass) => ({ ...pass, showNew: !pass.showNew }))} text={pwd.showNew ? "🙈" : "👁"} />
                                             </div>
 
-                                            {pwd.errors.newPassword && <div className="invalid-feedback">{pwd.errors.newPassword}</div>}
+                                            {pwd.errors.newPassword && <div className="text-danger mt-1">{pwd.errors.newPassword}</div>}
                                         </div>
 
                                         <div className="mb-3">
@@ -223,7 +235,7 @@ const Profile = () => {
                                                     value={pwd.confirm}
                                                     onChange={(e) => setPwd((pass) => ({ ...pass, confirm: e.target.value, errors: { ...pass.errors, confirmPassword: "" } }))}
                                                 />
-                                                <Button className="pwd-eye border-0 cursor-pointer bg-transparent position-absolute p-0 lh-1" type="button" onClick={() => setPwd((pass) => ({ ...pass, showConfirm: !pass.showConfirm }))} text ={pwd.showConfirm ? "🙈" : "👁"}/>
+                                                <Button className="pwd-eye border-0 cursor-pointer bg-transparent position-absolute p-0 lh-1" type="button" onClick={() => setPwd((pass) => ({ ...pass, showConfirm: !pass.showConfirm }))} text={pwd.showConfirm ? "🙈" : "👁"} />
                                             </div>
 
                                             {pwd.errors.confirmPassword && <div className="text-danger mt-1">{pwd.errors.confirmPassword}</div>}

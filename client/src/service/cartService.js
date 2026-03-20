@@ -14,3 +14,8 @@ export const removeCartItem = async (id) => {
     const res = await api.delete(`/cart/${id}`);
     return res.data;
 };
+
+export const updateCartItem = async (cartId, quantity) => {
+    const res = await api.put(`/cart/${cartId}`, {quantity});
+    return res.data;
+};

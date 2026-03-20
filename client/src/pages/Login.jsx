@@ -1,4 +1,4 @@
-import { loginUser } from "../service/authService";
+import { getCurrentUser, loginUser } from "../service/authService";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/inputfield/InputField";
@@ -38,9 +38,10 @@ const Login = () => {
             const response = await loginUser(formData);
 
             localStorage.setItem("token", response.data.token);
-            localStorage.setItem("user", JSON.stringify(response.data.user));
+            const currentUser = await getCurrentUser();
+            localStorage.setItem("user", JSON.stringify(currentUser.user));
 
-            if(response.data.user.role === 'admin'){
+            if(currentUser.user.role === "admin"){
                 navigate('/admin/dashboard');
             }else{
                 navigate("/");
