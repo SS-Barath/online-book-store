@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCartItem, removeCartItem } from "../service/cartService";
+import { getCartItem, removeCartItem, updateCartItem } from "../service/cartService";
 import Button from "../components/button/Button";
 import InputField from "../components/inputfield/InputField";
 import { useNavigate } from "react-router-dom";
@@ -36,13 +36,33 @@ const Cart = () => {
 
     const totalPrice = cartItems.reduce((sum, item) => sum + item.quantity * item.Book.price, 0);
 
+    const handleQuantityChange = async (item, type) => {
+        try {
+            if (type === "increaseQty") {
+                await updateCartItem(item.id, item.quantity + 1);
+            } else if (type === "decreaseQty") {
+                if (item.quantity > 1) {
+                    await updateCartItem(item.id, item.quantity -1);
+                } else {
+                    await removeCartItem(item.id);
+                }
+            }
+
+            fetchCart();
+        } catch (error) {
+            console.error("Cart Update Error: ", error);
+            toast.error("Failed to update quantity.");
+        }
+    };
+
     const handlePlaceOrder = async () => {
         try {
             await placeOrder(deliveryData);
             toast.success("Order Placed Successfully! Check your mail.");
             navigate("/orders");
         } catch (error) {
-            console.error(error);
+            console.error("Order Error: ", error);
+            toast.error(error?.response?.data?.message || "Failed to place order.");
         }
     };
 
@@ -58,7 +78,7 @@ const Cart = () => {
         const validationErrors = validateAddress(deliveryData);
         setErrors(validationErrors);
 
-        if(!paymentMethod){
+        if (!paymentMethod) {
             setPaymentError("Please select payment option");
         }
 
@@ -83,7 +103,15 @@ const Cart = () => {
                                 <div className="flex-grow-1">
                                     <h5>{item.Book.title}</h5>
                                     <p className="text-muted">₹ {item.Book.price}</p>
-                                    <p> Quantity: {item.quantity} </p>
+                                    <div className="d-flex align-items-center gap-2">
+                                        <span>Qty: </span>
+
+                                        <Button className="btn btn-outline-dark btn-sm" text="➖" disabled={item.quantity === 1} onClick={() => handleQuantityChange(item, "decreaseQty")} />
+
+                                        <span className="fw-bold fs-4">{item.quantity}</span>
+
+                                        <Button className="btn btn-outline-secondary btn-sm" text="➕" onClick={() => handleQuantityChange(item, "increaseQty")} />
+                                    </div>
                                 </div>
 
                                 <Button className="btn btn-outline-danger" text="Remove" onClick={() => handleRemove(item.id)} />
@@ -118,10 +146,10 @@ const Cart = () => {
                                 <h4 className="text-center fs-4 fw-bold mb-3 mt-3">Payment Method</h4>
 
                                 <div className="form-check fs-5 mt-3">
-                                    <input className="form-check-input" type="radio" name="paymentMethod" value="COD" checked={paymentMethod === "COD"} onChange={(e) => { 
-                                        setPaymentMethod(e.target.value); 
+                                    <input className="form-check-input" type="radio" name="paymentMethod" value="COD" checked={paymentMethod === "COD"} onChange={(e) => {
+                                        setPaymentMethod(e.target.value);
                                         setPaymentError("");
-                                        }}  
+                                    }}
                                     />
                                     <label className="form-check-label" htmlFor="cod">
                                         Cash On Delivery(COD)
