@@ -8,15 +8,27 @@ const Navbar = () => {
   const location = useLocation();
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
     const storedUser = localStorage.getItem("user");
 
-    if(storedUser && storedUser !== "undefined") {
-      setUser(JSON.parse(storedUser));
-    }else{
+    if(!token || !storedUser){
+      setUser(null);
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(storedUser);
+
+      if(parsedUser && parsedUser.role) {
+        setUser(parsedUser);
+      }else{
+        setUser(null);
+      }
+    }catch{
       setUser(null);
     }
-  },[location]);
-  
+  }, [location]);
+   
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-lg p-3">
       <div className="container-fluid">
@@ -67,7 +79,7 @@ const Navbar = () => {
                 </li>
               </>
             )}
-            
+
             {(user?.role === "admin" || user?.role === "super-admin") && (
               <li className="nav-item">
                 <Link className="nav-link fw-semibold text-navbar fs-4 mx-2 link-light" to="/admin/dashboard">Dashboard</Link>

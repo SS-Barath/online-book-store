@@ -35,7 +35,7 @@ const Books = () => {
         try {
             const data = await getAllCategories();
             setCategories(data.categories);
-        }catch(error){
+        } catch (error) {
             console.error(error);
         }
     };
@@ -58,10 +58,10 @@ const Books = () => {
         try {
             const filters = {};
 
-            if(minPrice) filters.minPrice = minPrice;
-            if(maxPrice) filters.maxPrice = maxPrice;
-            if(category) filters.categoryId = category;
- 
+            if (minPrice) filters.minPrice = minPrice;
+            if (maxPrice) filters.maxPrice = maxPrice;
+            if (category) filters.categoryId = category;
+
             const data = await filterBooks(filters);
             setBooks(data.books);
         } catch (error) {
@@ -70,19 +70,27 @@ const Books = () => {
     };
 
     const handleAddToCart = async (bookId) => {
-        const token = localStorage.getItem("token");
+        // const token = localStorage.getItem("token");
 
-        if(!token){
-            toast.warning("Please Login first");
-            navigate("/login");
-            return;
-        }
+        // if(!token){
+        //     toast.warning("Please Login first");
+        //     navigate("/login");
+        //     return;
+        // }
 
         try {
             await addToCart(bookId, 1);
             toast.success("Book Added to Cart");
-        }catch(error){
-            console.error(error);
+        } catch (error) {
+            if (error.response?.status === 401) {
+                toast.warning("Please login first and add to your cart", {
+                    onClose: () => navigate("/login"),
+                });
+            } else if (error.response?.status === 403) {
+                toast.error("Access denied");
+            } else {
+                console.error(error);
+            }
         }
     };
 
@@ -111,7 +119,7 @@ const Books = () => {
                         {categories.map((cat) => (
                             <option key={cat.id} value={cat.id}>{cat.name}</option>
                         ))}
-                     </select>
+                    </select>
                 </div>
 
                 <div className="col-lg-2 col-md-6">

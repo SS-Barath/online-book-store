@@ -29,14 +29,7 @@ const registerUser = async (req, res) => {
 
     const token = generateToken(user);
 
-    res.status(201).json({ message: "User registered successfully", token, 
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-     });
+    res.status(201).json({ message: "User registered successfully", token});
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });
@@ -62,15 +55,7 @@ const loginUser = async (req, res) => {
     const token = generateToken(user);
 
     res.json({
-      message: "Login Successfull",
-      token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
-    });
+      message: "Login Successfull", token });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

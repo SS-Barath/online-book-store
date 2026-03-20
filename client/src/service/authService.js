@@ -22,3 +22,8 @@ export const updatePassword = async (data) => {
     const res = await api.put("/auth/update-password",data);
     return res.data;
 };
+
+export const getCurrentUser = async () => {
+    const res = await api.get("/auth/current-user");
+    return res.data;
+};

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getUserOrders } from "../service/orderService";
 
-
 const Orders = () => {
     const [orders, setOrders] = useState([]);
 
