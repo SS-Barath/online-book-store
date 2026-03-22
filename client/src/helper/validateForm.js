@@ -85,7 +85,7 @@ export const validateNewPassword = (newPassword, confirmPassword) => {
     }
 
     if(!confirmPassword) {
-        errors.confirmPassword = "Please confirm you new password";
+        errors.confirmPassword = "Please confirm your new password";
     }else if(newPassword !== confirmPassword){
         errors.confirmPassword = "Passwords does not match";
     }

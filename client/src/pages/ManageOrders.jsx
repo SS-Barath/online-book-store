@@ -2,9 +2,14 @@ import { useState, useEffect } from "react"
 import { getAllOrders, updateOrderStatus } from "../service/orderService";
 import Button from "../components/button/Button";
 import { useNavigate } from "react-router-dom";
+import InputField from "../components/inputfield/InputField";
 
 const ManageOrders = () => {
     const [orders, setOrders] = useState([]);
+    const [page, setPage] = useState(1);
+    const [searchUser, setSearchUser] = useState("");
+    const [searchStatus, setSearchStatus] = useState("");
+    const [searchCity, setSearchCity] = useState("");
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -40,6 +45,22 @@ const ManageOrders = () => {
         }
     };
 
+    const filteredData = orders.filter((order) => {
+        const filterUser = searchUser ? order.User?.name.toLowerCase().includes(searchUser.toLowerCase()) : true;
+
+        const filterCity = searchCity ? order.city.toLowerCase().includes(searchCity.toLowerCase()) : true;
+
+        const filterStatus = searchStatus ? order.status === searchStatus : true;
+        
+        return filterUser && filterStatus && filterCity;
+    });
+
+    const recordsPerPage = 10;
+    const startPage = (page - 1) * recordsPerPage;
+    const endPage = startPage + recordsPerPage;
+    const paginatedData = filteredData.slice(startPage, endPage);
+    const totalPages = Math.max(1, Math.ceil(filteredData.length / recordsPerPage));
+
     return (
         <div className="container mt-5">
             <div className="text-center">
@@ -48,6 +69,26 @@ const ManageOrders = () => {
 
             <div className="row text-center mt-5">
                 <h3 className="fw-bold mb-3"> Manage Orders</h3>
+
+                <div className="row mb-4">
+                    <div className="col-md-4 mb-2">
+                        <InputField type="text" placeholder="Search user name" className="form-control" value={searchUser} onChange={(e) => setSearchUser(e.target.value)} />
+                     </div> 
+                    
+                    <div className="col-md-4 mt-4 mb-2">
+                        <select className="form-control" value={searchStatus} onChange={(e) => setSearchStatus(e.target.value)}>
+                            <option value = "">All Statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                     <div className="col-md-4 mb-2">
+                        <InputField type="text" placeholder="Search city" className="form-control" value={searchCity} onChange={(e) => setSearchCity(e.target.value)} />
+                     </div> 
+                </div>
 
                 <table className="table table-bordered border-dark">
 
@@ -67,7 +108,7 @@ const ManageOrders = () => {
                     </thead>
 
                     <tbody>
-                        {orders.map((order) => (
+                        {paginatedData.map((order) => (
                             <tr key={order.id}>
                                 <td>{order.id}</td>
                                 <td>{order.User?.name}</td>
@@ -97,6 +138,12 @@ const ManageOrders = () => {
                     </tbody>
                 </table>
             </div>
+
+            <div className="d-flex justify-content-between align-items-center mt-3 mb-4">
+                <Button className="btn btn-outline-primary fw-bold" text="Prev" disabled= {page <= 1} onClick={() => setPage((prev) => Math.max(1, prev-1))} />
+                <span className="fw-semibold"> Page {page} of {totalPages} </span>
+                <Button className="btn btn-outline-primary fw-bold" text="Next" disabled={page >= totalPages} onClick={() => setPage((prev) => Math.min(totalPages, prev+1))}/>
+            </div> 
         </div>
     )
 };

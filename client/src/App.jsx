@@ -15,7 +15,7 @@ import ManageOrders from "./pages/ManageOrders";
 import ManageBooks from "./pages/ManageBooks";
 import AdminRoute from "./components/adminroute/AdminRoute";
 import Admin from "./pages/Admin";
-
+import ManageCategories from "./pages/ManageCategories";
 
 function App() {
   return (
@@ -47,6 +47,12 @@ function App() {
         <Route path="/admin/books" element={
           <AdminRoute>
             <ManageBooks />
+          </AdminRoute>
+        } />
+
+        <Route path="/admin/managecategories" element={
+          <AdminRoute>
+            <ManageCategories />
           </AdminRoute>
         } />
 

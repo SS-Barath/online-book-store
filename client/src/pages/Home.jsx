@@ -26,7 +26,7 @@ const Home = () => {
   };
 
   const handleAddToCart = async (bookId) => {
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     if (!token) {
       toast.warning("Please Login First!");
@@ -89,36 +89,6 @@ const Home = () => {
             </div>
           ))}
 
-        </div>
-      </div>
-
-      <div className="container mt-5">
-        <h2 className="text-center mb-4 fw-bold">Browse by Category</h2>
-
-        <div className="row text-center">
-          <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100 bg-primary">
-              <h5 className="text-white fw-bold fs-3">Fiction</h5>
-            </div>
-          </div>
-
-          <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100 bg-warning">
-              <h5 className="fw-bold fs-3">Self-Help</h5>
-            </div>
-          </div>
-
-          <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100 bg-danger">
-              <h5 className="text-white fw-bold fs-3">Technology</h5>
-            </div>
-          </div>
-
-          <div className="col-lg-3 col-md-6 col-6 mb-3">
-            <div className="card p-3 shadow-sm h-100 bg-success">
-              <h5 className="text-white fw-bold fs-3">Fantasy</h5>
-            </div>
-          </div>
         </div>
       </div>
 
