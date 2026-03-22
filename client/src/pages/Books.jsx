@@ -70,22 +70,21 @@ const Books = () => {
     };
 
     const handleAddToCart = async (bookId) => {
-        // const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
 
-        // if(!token){
-        //     toast.warning("Please Login first");
-        //     navigate("/login");
-        //     return;
-        // }
+        if(!token){
+            toast.warning("Please Login first");
+            navigate("/login");
+            return;
+        }
 
         try {
             await addToCart(bookId, 1);
             toast.success("Book Added to Cart");
         } catch (error) {
             if (error.response?.status === 401) {
-                toast.warning("Please login first and add to your cart", {
-                    onClose: () => navigate("/login"),
-                });
+                toast.warning("Session expired. Please login again");
+                navigate("/login");
             } else if (error.response?.status === 403) {
                 toast.error("Access denied");
             } else {

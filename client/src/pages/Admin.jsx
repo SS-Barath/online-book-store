@@ -39,13 +39,9 @@ const Admin = () => {
                 email:formData.email,
                 password:formData.password,            
             });
-            console.log(formData);
-            console.log(validationErrors);
 
             toast.success("Admin created successfully!");
-
             navigate("/admin/dashboard");
-
         } catch (error) {
             const message = error.response?.data?.message || "Creation Failed";
             setErrors({ submit: message });

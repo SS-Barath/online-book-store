@@ -2,6 +2,8 @@ const bcrypt = require("bcrypt");
 const { User } = require("../models/userModel");
 const { Book } = require("../models/bookModel");
 const { Order } = require("../models/orderModel");
+const { OrderItem } = require("../models/orderItemModel");
+const Sequelize = require("sequelize");
 
 require("dotenv").config();
 
@@ -44,10 +46,37 @@ const getDashboardStatus = async(req,res) => {
         const totalBooks = await Book.count();
         const totalOrders = await Order.count();
 
+        const topBooksChart = await OrderItem.findAll({
+            attributes: ["bookId", [Sequelize.fn("SUM", Sequelize.col("OrderItem.quantity")), "totalSold"]
+            ],
+            include: [{
+                model: Book,
+                attributes: ["title"]
+            }],
+            group: ["OrderItem.bookId", "Book.id"],
+            order: [[Sequelize.literal("totalSold"), "DESC"]],
+            limit: 5
+        });
+
+        const topBooks = topBooksChart.map(item => ({
+            title: item.Book.title,
+            totalSold: Number(item.dataValues.totalSold) || 0
+        }));
+
+        const booksRevenue = await OrderItem.findAll({
+            attributes: [
+                [Sequelize.fn("SUM", Sequelize.literal("quantity * price")), "totalRevenue"]
+            ],
+            raw: true
+        });
+
+        const totalRevenue = Number(booksRevenue[0]?.totalRevenue) || 0;
+
         res.json({
-            totalUsers, totalBooks, totalOrders
+            totalUsers, totalBooks, totalOrders, topBooks, totalRevenue
         });
     }catch(error) {
+        console.error("Dashboard Error: ",error.message);
         res.status(500).json({ error: error.message });
     }
 };
