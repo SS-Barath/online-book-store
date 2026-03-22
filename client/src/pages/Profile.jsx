@@ -1,39 +1,22 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { updateProfile, verifyCurrentPassword, updatePassword, getCurrentUser } from "../service/authService";
-import { validateCurrentPassword, validateNewPassword } from "../helper/validateForm";
+import { updateProfile, getCurrentUser } from "../service/authService";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import "./Profile.css";
 import { toast } from "react-toastify";
+import PasswordCard from "../components/passwordcard/PasswordCard";
 
 const Profile = () => {
 
     const [user, setUser] = useState(null);
     const [isEdit, setIsEdit] = useState(false);
     const [formData, setFormData] = useState({ name: "", email: "" });
-
-    const password_state = {
-        show: false,
-        current: "",
-        new: "",
-        confirm: "",
-        verified: false,
-        isVerifying: false,
-        isSaving: false,
-        currentError: "",
-        errors: {},
-        showCurrent: false,
-        showNew: false,
-        showConfirm: false,
-    };
-
-    const [pwd, setPwd] = useState(password_state);
     const navigate = useNavigate();
 
     useEffect(() => {
         const fetchUser = async () => {
-            const token = localStorage.getItem("token");
+            const token = sessionStorage.getItem("token");
 
             if(!token){
                 navigate("/login");
@@ -78,44 +61,9 @@ const Profile = () => {
     };
 
     const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
         navigate("/login");
-    };
-
-    const handleverifyCurrentPassword = async () => {
-        const error = validateCurrentPassword(pwd.current);
-        if (error) {
-            setPwd((pass) => ({ ...pass, currentError: error }));
-            return;
-        }
-
-        setPwd((pass) => ({ ...pass, isVerifying: true, currentError: "" }));
-        try {
-            await verifyCurrentPassword({ currentPassword: pwd.current });
-            setPwd((pass) => ({ ...pass, verified: true, isVerifying: false }));
-        } catch (error) {
-            setPwd((pass) => ({ ...pass, isVerifying: false, currentError: error?.response?.data?.message || "Incorrect password. Please try again." }));
-        }
-    };
-
-    const handleUpdatePassword = async () => {
-        const errors = validateNewPassword(pwd.new, pwd.confirm);
-
-        if (Object.keys(errors).length > 0) {
-            setPwd((pass) => ({ ...pass, errors }));
-            return;
-        }
-
-        setPwd((pass) => ({ ...pass, isSaving: true }));
-        try {
-            await updatePassword({ currentPassword: pwd.current, newPassword: pwd.new });
-            toast.success("Password Updated Successfully!");
-            setPwd(password_state);
-        } catch (error) {
-            toast.error(error?.response?.data?.message || "Failed to update password.");
-            setPwd((pass) => ({ ...pass, isSaving: false }));
-        }
     };
 
     return (
@@ -151,7 +99,7 @@ const Profile = () => {
                                     <>
                                         <hr className="my-2" />
                                         <div className="profile-label d-block text-uppercase">Role</div>
-                                        <span className={`badge ${user.role === "super-admin" ? "bg-warning text-dark" : "bg-primary"}`}>
+                                        <span className={`badge ${user.role === "super-admin" ? "bg-dark text-warning p-2" : "bg-primary"}`}>
                                             {user.role === "super-admin" ? "⭐ Super Admin" : "🔑 Admin"}
                                         </span>
                                     </>
@@ -160,98 +108,9 @@ const Profile = () => {
                         </div>
 
                         {/* Password Card */}
-                        <div className="card border-0 shadow-sm rounded-4 mb-3">
-                            <div className="card-body p-4">
-                                <div className="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <div className="profile-label mb-0 d-block text-uppercase">Password</div>
-                                        <p className="mb-0 fw-medium text-muted" style={{ fontSize: "0.9rem" }}>
-                                            {pwd.show ? "Update your password below" : "••••••••"}
-                                        </p>
-                                    </div>
 
-                                    <Button className={`btn btn-sm fw-semibold ${pwd.show ? "btn-outline-secondary" : "btn-outline-primary"}`} onClick={() => setPwd(pwd.show ? password_state : { ...password_state, show: true })} text={pwd.show ? "✕ Cancel" : "🔒 Change"} />
-                                </div>
-
-                                {/* Verify Current Password */}
-                                {pwd.show && (
-                                    <div className="mt-3">
-                                        <label className="profile-label d-block text-uppercase">Current Password</label>
-                                        <div className="d-flex gap-2 pass-label">
-                                            <div className="pwd-wrapper flex-grow-1 position-relative">
-                                                <InputField
-                                                    type={pwd.showCurrent ? "text" : "password"}
-                                                    className={`form-control ${pwd.errors.confirmPassword ? "is-valid" : ""}`}
-                                                    placeholder="Enter current password"
-                                                    value={pwd.current}
-                                                    disabled={pwd.verified}
-                                                    onChange={(e) => setPwd((pass) => ({ ...pass, current: e.target.value, currentError: "" }
-                                                    ))} />
-
-                                                <Button className="pwd-eye border-0 cursor-pointer bg-transparent position-absolute p-0 lh-1" type="button" onClick={() => setPwd((pass) => ({ ...pass, showCurrent: !pass.showCurrent }))} text={pwd.showCurrent ? "🙈" : "👁"} />
-                                            </div>
-
-                                            {!pwd.verified && (
-                                                <Button
-                                                    className="btn btn-outline-primary fw-semibold text-nowrap h-25 verify-button"
-                                                    style={{ minWidth: 80 }}
-                                                    onClick={handleverifyCurrentPassword}
-                                                    disabled={pwd.isVerifying}
-                                                    text={pwd.isVerifying ? <span className="spinner-border spinner-border-sm" /> : "Verify"} />
-                                            )}
-                                        </div>
-
-                                        {pwd.currentError && <div className="invalid-feedback d-block mt-1">⚠ {pwd.currentError} </div>}
-                                        {pwd.verified && <div className="valid-feedback d-block mt-1">✓ Password Verified </div>}
-                                    </div>
-                                )}
-
-                                {/* New Password */}
-                                {pwd.verified && (
-                                    <div className="mt-3 password-new-section">
-                                        <div className="mb-3">
-                                            <label className="profile-label d-block text-uppercase">New Password</label>
-                                            <div className="pwd-wrapper position-relative">
-                                                <InputField
-                                                    type={pwd.showNew ? "text" : "password"}
-                                                    className={`form-control ${pwd.errors.newPassword ? "is-invalid" : ""}`}
-                                                    placeholder="Enter new password"
-                                                    value={pwd.new}
-                                                    onChange={(e) => setPwd((pass) => ({ ...pass, new: e.target.value, errors: { ...pass.errors, newPassword: "" } }))}
-                                                />
-                                                <Button className="pwd-eye border-0 cursor-pointer bg-transparent position-absolute p-0 lh-1" type="button" onClick={() => setPwd((pass) => ({ ...pass, showNew: !pass.showNew }))} text={pwd.showNew ? "🙈" : "👁"} />
-                                            </div>
-
-                                            {pwd.errors.newPassword && <div className="text-danger mt-1">{pwd.errors.newPassword}</div>}
-                                        </div>
-
-                                        <div className="mb-3">
-                                            <label className="profile-label d-block text-uppercase">Confirm New Password</label>
-                                            <div className="pwd-wrapper position-relative">
-                                                <InputField
-                                                    type={pwd.showConfirm ? "text" : "password"}
-                                                    className={`form-control ${pwd.errors.confirmPassword ? "is-invalid" : ""} ${pwd.confirm && pwd.new === pwd.confirm ? "is-valid" : ""}`}
-                                                    placeholder="Re-enter new password"
-                                                    value={pwd.confirm}
-                                                    onChange={(e) => setPwd((pass) => ({ ...pass, confirm: e.target.value, errors: { ...pass.errors, confirmPassword: "" } }))}
-                                                />
-                                                <Button className="pwd-eye border-0 cursor-pointer bg-transparent position-absolute p-0 lh-1" type="button" onClick={() => setPwd((pass) => ({ ...pass, showConfirm: !pass.showConfirm }))} text={pwd.showConfirm ? "🙈" : "👁"} />
-                                            </div>
-
-                                            {pwd.errors.confirmPassword && <div className="text-danger mt-1">{pwd.errors.confirmPassword}</div>}
-                                        </div>
-
-                                        <Button
-                                            className="btn btn-success w-100 fw-semibold"
-                                            onClick={handleUpdatePassword}
-                                            disabled={pwd.isSaving}
-                                            text={pwd.isSaving ? "Saving..." : "✓ Update Password"}
-                                        />
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
+                        <PasswordCard />
+                       
                         <div className="card border-0 shadow-sm rounded-4">
                             <div className="card-body p-4 d-flex flex-column gap-2">
                                 {isEdit ? (

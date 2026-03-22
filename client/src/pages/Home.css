@@ -19,3 +19,11 @@
 .category-card:hover {
     background-color: black;
 }
+
+.card {
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.12);
+}

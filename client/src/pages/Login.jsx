@@ -37,9 +37,9 @@ const Login = () => {
         try {
             const response = await loginUser(formData);
 
-            localStorage.setItem("token", response.data.token);
+            sessionStorage.setItem("token", response.data.token);
             const currentUser = await getCurrentUser();
-            localStorage.setItem("user", JSON.stringify(currentUser.user));
+            sessionStorage.setItem("user", JSON.stringify(currentUser.user));
 
             if(currentUser.user.role === "admin"){
                 navigate('/admin/dashboard');
