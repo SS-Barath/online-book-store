@@ -28,6 +28,16 @@ User.init (
             allowNull: "false",
             defaultValue: "user",
         },
+        passwordResetToken: {
+            type: DataTypes.STRING,
+        },
+        passwordResetTokenExpires: {
+            type: DataTypes.DATE,
+        },
+        mustChangePassword: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false,
+        },
     },
     {
         sequelize,

@@ -59,7 +59,11 @@ const PasswordCard = () => {
                         </p>
                     </div>
 
-                    <Button className={`btn btn-sm fw-semibold ${password.show ? "btn-outline-secondary" : "btn-outline-primary"}`} onClick={() => setPassword(password.show ? password_state : { ...password_state, show: true})} text={password.show ? "✕ Cancel" : "🔒 Change"} />
+                    <Button 
+                        className={`btn btn-sm fw-semibold ${password.show ? "btn-outline-secondary" : "btn-outline-primary"}`} 
+                        onClick={() => { setPassword(password.show ? password_state : { ...password_state, show: true})}}
+                        text={password.show ? "✕ Cancel" : "🔒 Change"} 
+                    />
                 </div>
 
                 {password.show && (

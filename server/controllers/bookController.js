@@ -13,15 +13,7 @@ const addBook = async (req, res) => {
 
     const image = `/uploads/${req.file.filename}`;
 
-    const book = await Book.create({
-      title,
-      author,
-      description,
-      price,
-      categoryId,
-      stock,
-      image,
-    });
+    const book = await Book.create({ title, author, description, price, categoryId, stock, image, });
 
     res.status(201).json({ message: "Book Created Successfully", book });
   } catch (error) {
@@ -100,15 +92,7 @@ const updateBook = async (req, res) => {
       image = `/uploads/${req.file.filename}`;
     }
 
-    await book.update({
-      title,
-      author,
-      description,
-      price,
-      categoryId,
-      stock,
-      image,
-    });
+    await book.update({ title, author, description, price, categoryId, stock, image, });
 
     res.status(200).json({ message: "Book updated successfully", book });
   } catch (error) {
@@ -171,9 +155,7 @@ const deleteBook = async (req, res) => {
     });
 
     if (purchasedBook) {
-      return res.status(400).json({
-        message: "This book has been purchased by users. Cannot delete.",
-      });
+      return res.status(400).json({ message: "This book has been purchased by users. Cannot delete."});
     }
 
     await book.destroy();
@@ -184,12 +166,4 @@ const deleteBook = async (req, res) => {
   }
 };
 
-module.exports = {
-  addBook,
-  getAllBooks,
-  getBookById,
-  searchBook,
-  updateBook,
-  filterBook,
-  deleteBook,
-};
+module.exports = { addBook, getAllBooks, getBookById, searchBook, updateBook, filterBook, deleteBook, };

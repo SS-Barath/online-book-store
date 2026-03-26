@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { updateProfile, getCurrentUser } from "../service/authService";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
@@ -12,13 +12,13 @@ const Profile = () => {
     const [user, setUser] = useState(null);
     const [isEdit, setIsEdit] = useState(false);
     const [formData, setFormData] = useState({ name: "", email: "" });
+    const [showPasswordCard, setShowPasswordCard] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
         const fetchUser = async () => {
             const token = sessionStorage.getItem("token");
-
-            if(!token){
+            if(!token && !resetToken){
                 navigate("/login");
                 return;
             }
@@ -27,6 +27,11 @@ const Profile = () => {
                 const { user } = await getCurrentUser();
                 setUser(user);
                 setFormData({ name: user.name, email: user.email });
+
+                if(user.mustChangePassword){
+                    toast.info("Reset your password using temporary password");
+                    setShowPasswordCard(true);
+                }
             } catch (error) {
                 console.error(error);
                 navigate("/login");
@@ -63,6 +68,8 @@ const Profile = () => {
     const handleLogout = () => {
         sessionStorage.removeItem("token");
         sessionStorage.removeItem("user");
+
+        window.dispatchEvent(new Event("userChanged"));
         navigate("/login");
     };
 
