@@ -1,4 +1,4 @@
-import { registerUser } from "../service/authService";
+import { getCurrentUser, registerUser } from "../service/authService";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { validateRegister } from "../helper/validateForm";
@@ -36,7 +36,11 @@ const Register = () => {
             const response = await registerUser(formData);
 
             sessionStorage.setItem("token", response.data.token);
-            sessionStorage.setItem("user", JSON.stringify(response.data.user));
+            
+            const currentUser = await getCurrentUser();
+            sessionStorage.setItem("user", JSON.stringify(currentUser.user));
+
+            window.dispatchEvent(new Event("userChanged"));
 
             navigate("/books");
         } catch (error) {

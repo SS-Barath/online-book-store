@@ -82,7 +82,7 @@ const ManageBooks = () => {
         return filterBook && filterCategory;
     });
 
-    const recordsPerPage = 10;
+    const recordsPerPage = 5;
     const startPage = (page - 1) * recordsPerPage;
     const endPage = startPage + recordsPerPage;
     const paginatedData = filteredData.slice(startPage, endPage);

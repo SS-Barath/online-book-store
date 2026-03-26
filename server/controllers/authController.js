@@ -54,8 +54,15 @@ const loginUser = async (req, res) => {
 
     const token = generateToken(user);
 
-    res.json({
-      message: "Login Successfull", token });
+    if(user.mustChangePassword) {
+      return res.status(403).json({
+        message: "Password Reset Required",
+        mustReset: true,
+        resetToken: user.passwordResetToken,
+      });
+    }
+
+    res.json({ message: "Login Successfull", token });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });
@@ -221,11 +228,9 @@ const deleteUser = async (req, res) => {
     }
 
     await user.destroy();
-
     res.json({ message: "User Deleted Successfully!" });
   } catch (error) {
     console.error(error);
-
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
