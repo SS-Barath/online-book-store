@@ -27,7 +27,7 @@ const AdminDashboard = () => {
                  <h2 className="text-center fs-2 fw-bold">Admin Dashboard</h2>
 
                 <span className="badge bg-dark text-warning fs-5 px-4 py-3 rounded-4 shadow">
-                    Total Revenue: 💰 {status.totalRevenue ? `${status.totalRevenue.toFixed(2)}` : "$0.00"}
+                    Total Revenue: 💰 ₹{Number(status.totalRevenue || 0).toFixed(2)}
                 </span>
             </div>
 

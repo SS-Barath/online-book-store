@@ -58,6 +58,7 @@ const Cart = () => {
     const handlePlaceOrder = async () => {
         try {
             await placeOrder(deliveryData);
+            setCartItems([]);
             toast.success("Order Placed Successfully! Check your mail.");
             navigate("/orders");
         } catch (error) {
@@ -106,11 +107,11 @@ const Cart = () => {
                                     <div className="d-flex align-items-center gap-2">
                                         <span>Qty: </span>
 
-                                        <Button className="btn btn-outline-dark btn-sm" text="➖" disabled={item.quantity === 1} onClick={() => handleQuantityChange(item, "decreaseQty")} />
+                                        <Button className="btn btn-outline-warning btn-sm" text="➖" disabled={item.quantity === 1} onClick={() => handleQuantityChange(item, "decreaseQty")} />
 
                                         <span className="fw-bold fs-4">{item.quantity}</span>
 
-                                        <Button className="btn btn-outline-secondary btn-sm" text="➕" onClick={() => handleQuantityChange(item, "increaseQty")} />
+                                        <Button className="btn btn-outline-warning btn-sm" text="➕" onClick={() => handleQuantityChange(item, "increaseQty")} />
                                     </div>
                                 </div>
 

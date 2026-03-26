@@ -1,24 +1,24 @@
 import { getCurrentUser, loginUser } from "../service/authService";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import { validateSignin } from "../helper/validateForm";
+import { toast } from "react-toastify";
 
 const Login = () => {
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({ email: "", password: "" });
-
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
-
+    
     const handleChange = (e) => {
         const { name, value } = e.target;
 
         setFormData({ ...formData, [name]: value });
 
-        if (errors[name]) { 
+        if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: "" }));
         }
     };
@@ -28,7 +28,7 @@ const Login = () => {
 
         const validationErrors = validateSignin(formData);
 
-        if(Object.keys(validationErrors).length > 0){
+        if (Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
             return;
         }
@@ -41,20 +41,26 @@ const Login = () => {
             const currentUser = await getCurrentUser();
             sessionStorage.setItem("user", JSON.stringify(currentUser.user));
 
-            if(currentUser.user.role === "admin"){
+            if (currentUser.user.mustChangePassword) {
+                navigate('/profile?mustChangePassword=true');
+                return;
+            }
+
+            window.dispatchEvent(new Event("userChanged"));
+            if (currentUser.user.role === "admin") {
                 navigate('/admin/dashboard');
-            }else{
+            } else {
                 navigate("/");
             }
         } catch (error) {
             const message = error?.response?.data?.message || "Invalid email or password";
-            
-            if(message === "Invalid email"){
-                setErrors({email: "Account not found. Please create an account."});
-            }else if(message === "Invalid password"){
-                setErrors({password: message});
-            }else{
-                setErrors({submit: message});
+
+            if (message === "Invalid email") {
+                setErrors({ email: "Account not found. Please create an account." });
+            } else if (message === "Invalid password") {
+                setErrors({ password: message });
+            } else {
+                setErrors({ submit: message });
             }
 
         } finally {
@@ -82,7 +88,7 @@ const Login = () => {
                                 {errors.password && (<small className="text-danger"> {errors.password} </small>)}
                             </div>
 
-                            <Button text={loading ? "Logging in..." : "Login"} type="submit" className="btn btn-outline-primary fw-bold w-100 mt-2 fs-4 p-2" disabled={loading} />
+                            <Button type="submit" className="btn btn-outline-primary fw-bold w-100 mt-2 fs-4 p-2" text={loading ? "Logging in..." : "Login"} disabled={loading} />
                         </form>
                         <p className="text-center mt-3">Don't have an account? {" "} <Link to="/register">Register</Link></p>
                     </div>

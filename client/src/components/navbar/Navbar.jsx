@@ -5,29 +5,27 @@ import { useState, useEffect } from "react";
 const Navbar = () => {
 
   const [user, setUser] = useState(null);
-  const location = useLocation();
 
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
-    const storedUser = sessionStorage.getItem("user");
+    const fetchUser = () => {
+      const storedUser = sessionStorage.getItem("user");
 
-    if(!token || !storedUser){
-      setUser(null);
-      return;
-    }
-
-    try {
-      const parsedUser = JSON.parse(storedUser);
-
-      if(parsedUser && parsedUser.role) {
-        setUser(parsedUser);
-      }else{
+      try {
+        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+        setUser(parsedUser && parsedUser.role ? parsedUser : null);
+      }catch{
         setUser(null);
       }
-    }catch{
-      setUser(null);
-    }
-  }, [location]);
+    };
+
+    fetchUser();
+
+    window.addEventListener("userChanged", fetchUser);
+
+    return () => {
+      window.removeEventListener("userChanged", fetchUser);
+    };   
+  }, []);
    
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-lg p-3">

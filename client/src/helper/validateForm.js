@@ -92,3 +92,53 @@ export const validateNewPassword = (newPassword, confirmPassword) => {
 
     return errors;
 };
+
+export const validateBook = (formData, editId) => {
+    const errors = {};
+
+    if(!formData.title.trim()){
+        errors.title  ="Title is required";
+    }
+
+    if(!formData.author.trim()){
+        errors.author = "Author is required";
+    }
+
+    if(!formData.description.trim()){
+        errors.description = "Description is required"
+    }
+
+    if(!formData.price) {
+        errors.price = "Price is required";
+    }else if(formData.price <= 0){
+        errors.price = "Price must be greater that 0";
+    }
+
+    if(!formData.categoryId){
+        errors.categoryId = "Please select a category";
+    }
+
+    if(!formData.stock) {
+        errors.stock = "Stock is required";
+    }else if (formData.stock < 0){
+        errors.stock = "Stock cannot be negative";
+    }
+
+    if(!editId && !formData.image){
+        errors.image = "Book image is required";
+    }
+
+    if(formData.image){
+        const fileTypes = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
+        const maxFileSize = 2 * 1024 * 1024;
+
+        if(!fileTypes.includes(formData.image.type)){
+            errors.image = "Only JPG, JPEG, PNG files are allowed";
+        }
+
+        if(formData.image.size > maxFileSize){
+            errors.image = "Image size must be less than 2MB";
+        }
+    }
+    return errors;
+};
