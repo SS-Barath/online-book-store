@@ -3,7 +3,7 @@ import InputField from "../inputfield/InputField";
 import Button from "../button/Button";
 import { toast } from "react-toastify";
 import { validateCurrentPassword, validateNewPassword } from "../../helper/validateForm";
-import { updatePassword, verifyCurrentPassword } from "../../service/authService";
+import { updatePassword, verifyCurrentPassword } from "../../services/authService";
 import "./PasswordCard.css";
 
 const PasswordCard = () => {

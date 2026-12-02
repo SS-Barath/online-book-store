@@ -1,10 +1,10 @@
-import { getCurrentUser, loginUser } from "../service/authService";
-import { useEffect, useState } from "react";
+import { getCurrentUser, loginUser } from "../services/authService";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import { validateSignin } from "../helper/validateForm";
-import { toast } from "react-toastify";
+import "./Login.css";
 
 const Login = () => {
     const navigate = useNavigate();
@@ -12,7 +12,7 @@ const Login = () => {
     const [formData, setFormData] = useState({ email: "", password: "" });
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
-    
+
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -69,29 +69,27 @@ const Login = () => {
     };
 
     return (
-        <div className="container mt-5">
-            <div className="row justify-content-center">
+        <div className="d-flex justify-content-end  align-items-center vh-100 image-background overflow-hidden">
+            <div className="row w-50 justify-content-center">
                 <div className="col-lg-5 col-md-7 col-sm-10">
-                    <div className="card shadow p-4">
-                        <h2 className="text-center fw-bold mb-4">Login</h2>
-                        {errors.submit && (<div className="alert alert-danger py-2">{errors.submit}</div>)}
+                    <h2 className="text-center fw-bold mb-4 text-white">Login</h2>
+                    {errors.submit && (<div className="alert alert-danger py-2">{errors.submit}</div>)}
 
 
-                        <form onSubmit={handleSubmit}>
-                            <div className="mb-3 fw-bold">
-                                <InputField label="Email" name="email" type="email" placeholder="Enter your email" value={formData.email} onChange={handleChange} />
-                                {errors.email && (<small className="text-danger"> {errors.email} </small>)}
-                            </div>
+                    <form onSubmit={handleSubmit}>
+                        <div className="mb-3 fw-bold text-white">
+                            <InputField label="Email" name="email" type="email" placeholder="Enter your email" className="mt-2 form-control custom-input border border-secondary text-white mb-3" value={formData.email} onChange={handleChange} />
+                            {errors.email && (<small className="text-danger"> {errors.email} </small>)}
+                        </div>
 
-                            <div className="mb-3 fw-bold">
-                                <InputField label="Password" name="password" type="password" placeholder="Enter your password" value={formData.password} onChange={handleChange} />
-                                {errors.password && (<small className="text-danger"> {errors.password} </small>)}
-                            </div>
+                        <div className="mb-3 fw-bold text-white">
+                            <InputField label="Password" name="password" type="password" placeholder="Enter your password" className="mt-2 form-control custom-input border border-secondary text-white mb-3" value={formData.password} onChange={handleChange} />
+                            {errors.password && (<small className="text-danger"> {errors.password} </small>)}
+                        </div>
 
-                            <Button type="submit" className="btn btn-outline-primary fw-bold w-100 mt-2 fs-4 p-2" text={loading ? "Logging in..." : "Login"} disabled={loading} />
-                        </form>
-                        <p className="text-center mt-3">Don't have an account? {" "} <Link to="/register">Register</Link></p>
-                    </div>
+                        <Button type="submit" className="btn btn-outline-primary fw-bold w-100 mt-2 fs-4 p-2" text={loading ? "Logging in..." : "Login"} disabled={loading} />
+                    </form>
+                    <p className="text-center mt-3 text-white fw-bold">Don't have an account? {" "} <Link to="/register">Register</Link></p>
                 </div>
             </div>
         </div>

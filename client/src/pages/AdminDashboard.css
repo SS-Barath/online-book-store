@@ -1,0 +1,23 @@
+.dashboard-bg {
+    background: #f5f7fa;
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+.stat-card {
+    border: none;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.chart-card {
+    background: white;
+    border-radius: 15px;
+    /* box-shadow: 0 5px 15px rgba(0,0,0,0.08); */
+}

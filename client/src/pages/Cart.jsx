@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { getCartItem, removeCartItem, updateCartItem } from "../service/cartService";
+import { getCartItem, removeCartItem, updateCartItem } from "../services/cartService";
 import Button from "../components/button/Button";
 import InputField from "../components/inputfield/InputField";
 import { useNavigate } from "react-router-dom";
-import { placeOrder } from "../service/orderService";
+import { placeOrder } from "../services/orderService";
 import { validateAddress } from "../helper/validateForm";
 import { toast } from "react-toastify";
 
@@ -17,7 +17,16 @@ const Cart = () => {
     const [paymentError, setPaymentError] = useState("");
 
     useEffect(() => {
-        fetchCart();
+        let isActive = true;
+        getCartItem()
+            .then((data) => {
+                if (isActive) setCartItems(data.cart);
+            })
+            .catch((error) => console.error(error));
+
+        return () => {
+            isActive = false;
+        };
     }, []);
 
     const fetchCart = async () => {

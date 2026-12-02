@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { updateProfile, getCurrentUser } from "../service/authService";
+import { Link, useNavigate } from "react-router-dom";
+import { updateProfile, getCurrentUser } from "../services/authService";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import "./Profile.css";
@@ -12,13 +12,12 @@ const Profile = () => {
     const [user, setUser] = useState(null);
     const [isEdit, setIsEdit] = useState(false);
     const [formData, setFormData] = useState({ name: "", email: "" });
-    const [showPasswordCard, setShowPasswordCard] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
         const fetchUser = async () => {
             const token = sessionStorage.getItem("token");
-            if(!token && !resetToken){
+            if(!token){
                 navigate("/login");
                 return;
             }
@@ -30,7 +29,6 @@ const Profile = () => {
 
                 if(user.mustChangePassword){
                     toast.info("Reset your password using temporary password");
-                    setShowPasswordCard(true);
                 }
             } catch (error) {
                 console.error(error);
@@ -39,7 +37,7 @@ const Profile = () => {
         };
 
         fetchUser();
-    }, []);
+    }, [navigate]);
 
     if (!user) {
         return (
@@ -124,7 +122,7 @@ const Profile = () => {
                                     <div className="d-flex gap-2">
                                         <Button className="btn btn-success w-100 fw-semibold" onClick={handleSave} text="Save Changes" />
 
-                                        <Button className="btn btn-outline-secondary w-100" onClick={() => setIsEdit(false)} text="Cancel" />
+                                        <Button className="btn btn-outline-secondary w-100 fw-bold" onClick={() => setIsEdit(false)} text="Cancel" />
                                     </div>
                                 ) : (
                                     <Button className="btn btn-primary w-100 fw-semibold" onClick={() => setIsEdit(true)} text="✎ Edit Profile" />
@@ -134,7 +132,7 @@ const Profile = () => {
                                     <Link to="/admin/create-admin" className="btn btn-outline-primary w-100 fw-semibold">+ Create Admin</Link>
                                 )}
                                 <hr className="my-1" />
-                                <Button className="btn btn-outline-danger w-100 fw-semibold" onClick={handleLogout} text="← Logout" />
+                                <Button className="btn btn-outline-danger w-100 fw-semibold" onClick={handleLogout} text="⟵ Logout" />
                             </div>
                         </div>
                     </div>

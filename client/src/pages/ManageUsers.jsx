@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getAllUsers, deleteUser } from "../service/adminService";
+import { getAllUsers, deleteUser } from "../services/adminService";
 import Button from "../components/button/Button";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -14,7 +14,16 @@ const ManageUsers = () => {
     const currentUser = JSON.parse(sessionStorage.getItem("user")) || {};
 
     useEffect(() => {
-        fetchUsers();
+        let isActive = true;
+        getAllUsers()
+            .then((data) => {
+                if (isActive) setUsers(data.users);
+            })
+            .catch((error) => console.error(error));
+
+        return () => {
+            isActive = false;
+        };
     }, []);
 
     const fetchUsers = async () => {

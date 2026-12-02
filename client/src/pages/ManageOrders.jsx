@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { getAllOrders, updateOrderStatus } from "../service/orderService";
+import { getAllOrders, updateOrderStatus } from "../services/orderService";
 import Button from "../components/button/Button";
 import { useNavigate } from "react-router-dom";
 import InputField from "../components/inputfield/InputField";
@@ -13,7 +13,16 @@ const ManageOrders = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        fetchOrders();
+        let isActive = true;
+        getAllOrders()
+            .then((data) => {
+                if (isActive) setOrders(data.orders);
+            })
+            .catch((error) => console.error(error));
+
+        return () => {
+            isActive = false;
+        };
     }, []);
 
     const fetchOrders = async () => {

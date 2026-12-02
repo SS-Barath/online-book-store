@@ -1,4 +1,4 @@
-import { createAdmin } from "../service/adminService";
+import { createAdmin } from "../services/adminService";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import InputField from "../components/inputfield/InputField";

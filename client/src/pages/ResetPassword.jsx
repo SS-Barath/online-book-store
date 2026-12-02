@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
 import { toast } from "react-toastify";
-import { resetPassword } from "../service/adminService";
+import { resetPassword } from "../services/adminService";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 

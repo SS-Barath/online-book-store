@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
-import { getAllBooks, deleteBook } from "../service/bookService";
+import { useEffect, useState } from "react";
+import { getAllBooks, deleteBook } from "../services/bookService";
 import Button from "../components/button/Button";
 import InputField from "../components/inputfield/InputField";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import AddBook from "../components/addbook/AddBook";
-import { getAllCategories } from "../service/categoryService";
+import { getAllCategories } from "../services/categoryService";
 
 const ManageBooks = () => {
     const navigate = useNavigate();
@@ -19,20 +19,25 @@ const ManageBooks = () => {
     const [searchBook, setSearchBook] = useState("");
     const [searchCategory, setSearchCategory] = useState("");
 
-    useEffect(() => {
-        fetchBooks();
-        fetchCategories();
-    }, []);
-
     const fetchBooks = async () => {
         const data = await getAllBooks();
         setBooks(data.books);
     };
 
-    const fetchCategories = async () => {
-        const data = await getAllCategories();
-        setCategories(data.categories);
-    }
+    useEffect(() => {
+        let isActive = true;
+        Promise.all([getAllBooks(), getAllCategories()])
+            .then(([bookData, categoryData]) => {
+                if (!isActive) return;
+                setBooks(bookData.books);
+                setCategories(categoryData.categories);
+            })
+            .catch((error) => console.error(error));
+
+        return () => {
+            isActive = false;
+        };
+    }, []);
 
     const handleEdit = (book) => {
         setFormData({
@@ -59,7 +64,7 @@ const ManageBooks = () => {
                                 await deleteBook(id);
                                 toast.success("Book deleted successfully!");
                                 fetchBooks();
-                            } catch (error) {
+                            } catch {
                                 toast.error("This book has been purchased. Cannot delete.");
                             }
 

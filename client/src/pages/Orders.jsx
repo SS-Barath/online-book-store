@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
-import { getUserOrders } from "../service/orderService";
+import { getUserOrders } from "../services/orderService";
 
 const Orders = () => {
     const [orders, setOrders] = useState([]);
 
     useEffect(() => {
-        fetchOrders();
-    }, []);
+        let isActive = true;
+        getUserOrders()
+            .then((data) => {
+                if (isActive) setOrders(data.orders);
+            })
+            .catch((error) => console.error(error));
 
-    const fetchOrders = async () => {
-        try {
-            const data = await getUserOrders();
-            setOrders(data.orders);
-        } catch (error) {
-            console.error(error);
-        }
-    };
+        return () => {
+            isActive = false;
+        };
+    }, []);
 
     return (
         <div className="container mt-5">

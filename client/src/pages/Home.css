@@ -1,29 +1,81 @@
-.login-button:hover {
-    background-color: black !important;
-    color: white;
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+.hero {
+    background: url("/assets/banner-bg.jpg") no-repeat center center;
+    background-size: cover;
+    border-radius: 0 0 10rem 10rem;
+    padding-bottom: 100px;
+    padding-right: 60px;
 }
 
 .hero-section-img {
     max-width: 700px;
 }
 
-.search-bar {
-    max-width: 450px;
-    width: 100%;
+.card {
+    transition: transform 0.25s, box-shadow 0.25s;
 }
 
-.search-btn {
-    left: 85%;
+.card:hover {
+    transform: translateY(-6px);
+    transition: 0.3s ease;
+}
+
+.feature-img {
+    height: 220px;
+}
+
+/* categories -section */
+
+.categories-section {
+    margin-bottom: 60px;
+}
+
+.category-col{
+    width: 20%;
+    padding: 10px;
+}
+
+.category-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    transition: 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.8);
+    cursor: pointer;
 }
 
 .category-card:hover {
-    background-color: black;
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15);
 }
 
-.card {
-  transition: transform 0.25s, box-shadow 0.25s;
+.category-img {
+    border-radius: 15px;
+    overflow: hidden;
 }
-.card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.12);
+
+.category-img img{
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+@media (max-width: 992px) {
+    .category-col{
+        width: 33.33%;
+    }
+}
+
+@media (max-width: 576) {
+    .category-col{
+        width: 50%;
+    }
+}
+
+.category-card h6{
+    font-size: 15px;
 }

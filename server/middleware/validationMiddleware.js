@@ -18,7 +18,11 @@ const addBookValidation = [
 const validate = (req, res, next) => {
     const errors = validationResult(req);
     if(!errors.isEmpty()){
-        return res.status(400).json({ errors: errors.array()});
+        const formattedErrors = errors.array().map(error => ({
+            field: error.path,
+            message: error.message,
+        }))
+        return res.status(400).json({ errors: formattedErrors });
     }
     next();
 };

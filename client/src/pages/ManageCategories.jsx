@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import { toast } from "react-toastify";
-import { createCategory, updateCategory, deleteCategory, getAllCategories } from "../service/categoryService";
+import { createCategory, updateCategory, deleteCategory, getAllCategories } from "../services/categoryService";
 
 const ManageCategories = () => {
     
@@ -10,14 +10,23 @@ const ManageCategories = () => {
     const [categoryName, setCategoryName] = useState("");
     const [categoryEditId, setCategoryEditId] = useState(null);
 
-    useEffect(() => {
-        fetchCategories();
-    },[]);
-
     const fetchCategories = async () => {
         const data = await getAllCategories();
         setCategories(data.categories);
-    }
+    };
+
+    useEffect(() => {
+        let isActive = true;
+        getAllCategories()
+            .then((data) => {
+                if (isActive) setCategories(data.categories);
+            })
+            .catch((error) => console.error(error));
+
+        return () => {
+            isActive = false;
+        };
+    }, []);
 
     const handleEditCategory = (cat) => {
         setCategoryName(cat.name);
@@ -56,7 +65,7 @@ const ManageCategories = () => {
                             await deleteCategory(id);
                             toast.success("Category Deleted");
                             fetchCategories();
-                        } catch (error) {
+                        } catch {
                             toast.error("Category has books.Cannot delete");
                         }
                         closeToast();

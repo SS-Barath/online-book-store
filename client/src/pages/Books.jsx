@@ -1,48 +1,60 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { filterBooks, getAllBooks, searchBooks } from "../service/bookService";
+import { useLocation, useNavigate } from "react-router-dom";
+import { filterBooks, getAllBooks, searchBooks } from "../services/bookService";
 import InputField from "../components/inputfield/InputField";
 import Button from "../components/button/Button";
 import "./Books.css";
-import { addToCart } from "../service/cartService";
-import { getAllCategories } from "../service/categoryService";
+import { addToCart } from "../services/cartService";
+import { getAllCategories } from "../services/categoryService";
 import { toast } from "react-toastify";
 
 const Books = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [books, setBooks] = useState([]);
     const [search, setSearch] = useState("");
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
-    const [category, setCategory] = useState("");
     const [categories, setCategories] = useState([]);
+    const category = new URLSearchParams(location.search).get("category") || "";
 
     useEffect(() => {
-        fetchBooks();
-        fetchCategories();
+        let isActive = true;
+        getAllCategories()
+            .then((data) => {
+                if (isActive) setCategories(data.categories);
+            })
+            .catch((error) => console.error(error));
+
+        return () => {
+            isActive = false;
+        };
     }, []);
 
-    const fetchBooks = async () => {
-        try {
-            const data = await getAllBooks();
-            setBooks(data.books);
-        } catch (error) {
-            console.error(error);
-        }
-    };
+    useEffect(() => {
+        let isActive = true;
+        getAllBooks()
+            .then((data) => {
+                if (!isActive) return;
+                setBooks(category
+                    ? data.books.filter((book) => book.categoryId === Number(category))
+                    : data.books);
+            })
+            .catch((error) => console.error(error));
 
-    const fetchCategories = async () => {
-        try {
-            const data = await getAllCategories();
-            setCategories(data.categories);
-        } catch (error) {
-            console.error(error);
-        }
-    };
+        return () => {
+            isActive = false;
+        };
+    }, [category]);
 
     const handleSearch = async () => {
         if (!search) {
-            fetchBooks();
+            try {
+                const data = await getAllBooks();
+                setBooks(data.books);
+            } catch (error) {
+                console.error(error);
+            }
             return;
         }
 
@@ -113,7 +125,10 @@ const Books = () => {
                 </div>
 
                 <div className="col-lg-3 col-md-6">
-                    <select className="form-control" value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <select className="form-control" value={category} onChange={(e) => {
+                        const selectedCategory = e.target.value;
+                        navigate(selectedCategory ? `/books?category=${selectedCategory}` : "/books");
+                    }}>
                         <option value="">All Categories</option>
                         {categories.map((cat) => (
                             <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -132,7 +147,7 @@ const Books = () => {
                         <div className="card book-card h-100 shadow">
                             <img src={book.image.startsWith("http") ? book.image : `http://localhost:4000${book.image}`} className="card-img-top" alt={book.title} />
                             <div className="card-body text-center">
-                                <h5>{book.title}</h5>
+                                <h5 className="fw-bold">{book.title}</h5>
                                 <p className="text-muted">{book.author}</p>
                                 <p className="fw-bold">₹{book.price}</p>
                                 <p className={book.stock > 0 ? "text-success" : "text-danger"}> {book.stock > 0 ? `In Stock : ${book.stock}` : "Out of Stock"}</p>

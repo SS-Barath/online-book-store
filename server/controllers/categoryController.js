@@ -1,61 +1,40 @@
-const { Category } = require("../models/categoryModel");
-const { Book } = require("../models/bookModel");
+const { createCategoryService, getAllCategoriesService, updateCategoryService, deleteCategoryService } = require("../services/categoryService");
 
 const createCategory = async (req, res) => {
     try {
-        const { name } = req.body;
+        const category = await createCategoryService(req.body);
 
-        const category = await Category.create({name});
-
-        res.json({message: "Categoty created", category});
+        res.status(201).json({message: "Categoty created successfully", category});
     }catch(error){
-        res.status(500).json({message: error.message});
+        res.status(400).json({message: error.message});
     }
 };
 
 const getAllCategories = async (req, res) => {
     try {
-        const categories = await Category.findAll();
+        const categories = await getAllCategoriesService();
         res.json({categories});
     }catch(error){
-        res.json({message: error.message});
+        res.status(400).json({message: error.message});
     }
 };
 
 const updateCategory = async (req, res) => {
-    const { id } = req.params;
-    const { name } = req.body;
-
-    const category = await Category.findByPk(id);
-
-    if(!category) {
-        return res.status(404).json({ message: "Category not found"});
+    try{
+        const category = await updateCategoryService(req.params.id, req.body.name);
+        res.json({message: "Category updated", category});
+    } catch(error){
+        res.status(400).json({message: error.message});
     }
-
-    category.name = name;
-    await category.save();
-
-    res.json({message: "Category updated", category});
 };
 
 const deleteCategory = async (req, res) => {
-    const { id } = req.params;
-    
-    const category = await Category.findByPk(id);
-
-    if(!category){
-        return res.status(404).json({message: "Category not found"});
+    try {
+        await deleteCategoryService(req.params.id);
+        res.json({message: "Category deleted successfully"});
+    } catch(error) {
+        res.status(400).json({message: error.message});
     }
-
-    const books = await Book.findOne({where: {categoryId: id}});
-
-    if(books){
-        return res.status(400).json({message: "Category has books. Cannot delete."});
-    }
-
-    await category.destroy();
-
-    res.json({message: "Category deleted"});
 };
 
 module.exports = { createCategory, getAllCategories, updateCategory, deleteCategory };
