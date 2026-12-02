@@ -1,0 +1,55 @@
+services:
+  - type: web
+    name: online-book-store-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: server
+    buildCommand: yarn install --frozen-lockfile
+    startCommand: yarn sequelize-cli db:migrate && yarn start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: book-store
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        fromService:
+          name: online-book-store-client
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+
+  - type: web
+    name: online-book-store-client
+    runtime: static
+    rootDir: client
+    buildCommand: yarn install --frozen-lockfile && yarn build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: VITE_API_URL
+        fromService:
+          name: online-book-store-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL

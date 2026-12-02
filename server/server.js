@@ -12,16 +12,26 @@ const orderRoutes = require("./routes/orderRoutes");
 const swaggerUi = require("swagger-ui-express");
 const swaggerFile = require("./swagger-output.json");
 const categoryRoutes = require("./routes/categoryRoutes");
+const path = require("path");
 
 require("dotenv").config();
 
-app.use(cors());
+const allowedOrigins = process.env.CLIENT_URL?.split(",").map((origin) => origin.trim()).filter(Boolean);
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || !allowedOrigins?.length || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Origin not allowed by CORS"));
+    },
+}));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/books", bookRoutes);
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/categories", categoryRoutes);
@@ -37,7 +47,7 @@ sequelize.authenticate()
     .then(async() => {
         console.log("Database connected using Sequelize");
     
-        app.listen(PORT, () => {
+        app.listen(PORT, "0.0.0.0", () => {
             console.log(`Server running on port ${PORT}`);
         });
     })

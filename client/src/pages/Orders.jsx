@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getUserOrders } from "../services/orderService";
+import { getImageUrl } from "../api/apiConfig";
 
 const Orders = () => {
     const [orders, setOrders] = useState([]);
@@ -36,7 +37,7 @@ const Orders = () => {
                             {order.OrderItems.map((item) => (
                                 <div key={item.id} className="d-flex align-items-center mb-3">
 
-                                    <img src={item.Book.image?.startsWith("http") ? item.Book.image : `http://localhost:4000${item.Book.image}` } alt={item.Book.title} style={{ width: "70px", marginRight: "15px" }} />
+                                    <img src={getImageUrl(item.Book.image)} alt={item.Book.title} style={{ width: "70px", marginRight: "15px" }} />
 
                                     <div className="flex-grow-1">
                                         <h6>{item.Book.title}</h6>

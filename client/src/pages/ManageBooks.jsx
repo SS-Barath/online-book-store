@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import AddBook from "../components/addbook/AddBook";
 import { getAllCategories } from "../services/categoryService";
+import { getImageUrl } from "../api/apiConfig";
 
 const ManageBooks = () => {
     const navigate = useNavigate();
@@ -136,7 +137,7 @@ const ManageBooks = () => {
                         <tr key={book.id}>
 
                             <td>
-                                <img src={book?.image?.startsWith("http") ? book.image : `http://localhost:4000${book?.image}`} width="50" alt="" />
+                                <img src={getImageUrl(book?.image)} width="50" alt="" />
                             </td>
 
                             <td>{book.title}</td>

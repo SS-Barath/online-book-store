@@ -7,6 +7,7 @@ import "./Books.css";
 import { addToCart } from "../services/cartService";
 import { getAllCategories } from "../services/categoryService";
 import { toast } from "react-toastify";
+import { getImageUrl } from "../api/apiConfig";
 
 const Books = () => {
     const navigate = useNavigate();
@@ -145,7 +146,7 @@ const Books = () => {
                 {books.map((book) => (
                     <div className="col-lg-2 col-md-4 col-sm-6 mb-4" key={book.id}>
                         <div className="card book-card h-100 shadow">
-                            <img src={book.image.startsWith("http") ? book.image : `http://localhost:4000${book.image}`} className="card-img-top" alt={book.title} />
+                            <img src={getImageUrl(book.image)} className="card-img-top" alt={book.title} />
                             <div className="card-body text-center">
                                 <h5 className="fw-bold">{book.title}</h5>
                                 <p className="text-muted">{book.author}</p>
